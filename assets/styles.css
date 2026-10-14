@@ -1,0 +1,335 @@
+/* ===== Variables ===== */
+:root {
+  --bg: #12141a;
+  --card-bg: #1c1f27;
+  --card-border: #c9a74a;
+  --gold: #e3c46b;
+  --text: #f1f1f1;
+  --text-muted: #9aa0ad;
+  --accent: #3fae5a;
+  --radius: 14px;
+}
+
+/* ===== Base ===== */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: "Segoe UI", Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+}
+
+main {
+  padding: 24px 16px;
+}
+
+h1{
+    text-align: center;
+    font-family: 'Franklin Gothic Medium', 'Arial Narrow', Arial, sans-serif;
+}
+
+/* Cache visuellement un élément, mais le garde lisible pour les lecteurs d'écran */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ===== Carte de profil (style "Hunter License") ===== */
+.card-presentation {
+  width: 100%;
+  max-width: 360px;
+  padding: 16px;
+  background: linear-gradient(160deg, #262a35 0%, var(--card-bg) 60%);
+  border: 3px solid var(--card-border);
+  border-radius: var(--radius);
+  box-shadow:
+    0 0 0 1px #000,
+    0 10px 30px rgba(0, 0, 0, 0.5);
+}
+
+/* Photo + badge */
+.card-photo {
+  position: relative;
+  aspect-ratio: 1/1;
+  margin-bottom: 20px;
+  background: #2c303b;
+  border: 2px solid var(--gold);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.personal-picture {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.card-photo .card-badge {
+  position: absolute;
+  bottom: 1px;
+  right: 1px;
+  width: 56px;
+  height: 56px;
+  background: var(--card-bg);
+  border: 2px solid var(--gold);
+  border-radius:20px;
+  object-fit: contain;
+  padding: 6px;
+}
+ 
+.label-input-container{
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    }
+
+    .label-input-container > input[type="file"]{
+        cursor: pointer;
+    }
+
+/* Tant qu'il n'y a pas d'image, on cache l'icône "image cassée" */
+.card-photo .personal-picture[src=""] {
+  visibility: hidden;
+}
+
+.card-photo .card-badge[src=""] {
+  visibility: hidden;
+  color: transparent;
+}
+
+/* Infos et PR : paires étiquette / valeur */
+.card-infos,
+.card-pr {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px 16px;
+  margin: 0;
+}
+
+.card-infos div,
+.card-pr div {
+  padding-bottom: 6px;
+  border-bottom: 1px solid rgba(227, 196, 107, 0.25);
+}
+
+.card-presentation dt {
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.card-presentation dd {
+  margin: 2px 0 0;
+  font-weight: 600;
+}
+
+.card-presentation h3 {
+  margin: 24px 0 12px;
+  font-size: 0.85rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+
+.card-pr dd {
+  font-size: 1.1rem;
+  color: var(--gold);
+}
+
+/* Bouton modifier */
+.btn-edit-profile {
+  display: block;
+  width: 100%;
+  margin-top: 24px;
+  padding: 10px;
+  font: inherit;
+  font-weight: 600;
+  color: var(--bg);
+  background: var(--gold);
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.btn-edit-profile:hover {
+  filter: brightness(1.1);
+}
+
+.btn-edit-profile:focus-visible,
+.modal button:focus-visible,
+.modal input:focus-visible,
+.modal select:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* ===== Modale ===== */
+.modal {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(0, 0, 0, 0.7);
+  z-index: 10;
+}
+
+/* Fermée quand aria-hidden="true" */
+.modal[aria-hidden="true"] {
+  display: none;
+}
+
+.modal-content {
+  position: relative;
+  width: 100%;
+  max-width: 420px;
+  max-height: 90vh;
+  overflow-y: auto;
+  padding: 28px 24px;
+  background: var(--card-bg);
+  border: 2px solid var(--card-border);
+  border-radius: var(--radius);
+}
+
+.modal-content h2 {
+  margin: 0 0 20px;
+  color: var(--gold);
+  text-align: center;
+}
+
+.modal-close {
+  position: absolute;
+  top: 10px;
+  right: 14px;
+  font-size: 1.6rem;
+  line-height: 1;
+  color: var(--text-muted);
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+.modal-close:hover {
+  color: var(--text);
+}
+
+#profile-form {
+  display: flex;
+  flex-direction: column;
+}
+
+#profile-form label {
+  margin: 12px 0 4px;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+#profile-form input,
+#profile-form select {
+  padding: 8px 10px;
+  font: inherit;
+  color: var(--text);
+  background: #2c303b;
+  border: 1px solid #444a58;
+  border-radius: 6px;
+}
+
+#profile-form button[type="submit"] {
+  margin-top: 24px;
+  padding: 10px;
+  font: inherit;
+  font-weight: 600;
+  color: #fff;
+  background: var(--accent);
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+/* ===== Responsive ===== */
+/* Approche "mobile first" : les règles au-dessus sont pour le téléphone,
+   les media queries ci-dessous ajoutent des changements pour les écrans plus larges. */
+
+/* Très petits téléphones (moins de 360px) */
+@media (max-width: 359px) {
+  .card-infos,
+  .card-pr {
+    grid-template-columns: 1fr;
+  }
+
+  .card-photo .card-badge {
+    width: 44px;
+    height: 44px;
+  }
+
+  .modal {
+    padding: 8px;
+  }
+
+  .modal-content {
+    padding: 24px 16px;
+  }
+}
+
+/* Tablettes et plus (640px et plus) : carte à l'horizontale,
+   photo à gauche, infos à droite, comme une vraie licence */
+@media (min-width: 640px) {
+  main {
+    padding: 40px 24px;
+  }
+
+  .card-presentation {
+    max-width: 640px;
+    padding: 20px;
+    display: grid;
+    grid-template-columns: 220px 1fr;
+    column-gap: 24px;
+    align-items: start;
+  }
+
+  .card-photo {
+    grid-column: 1;
+    grid-row: 1 / span 4;
+    margin-bottom: 0;
+  }
+
+  .card-infos,
+  .card-presentation h3,
+  .card-pr,
+  .btn-edit-profile {
+    grid-column: 2;
+  }
+
+  .card-presentation h3 {
+    margin-top: 20px;
+  }
+
+  .btn-edit-profile {
+    margin-top: 20px;
+  }
+}
+
+/* Grands écrans (1024px et plus) : un peu plus d'air */
+@media (min-width: 1024px) {
+  .card-presentation {
+    max-width: 720px;
+    grid-template-columns: 260px 1fr;
+    padding: 24px;
+  }
+}
