@@ -130,49 +130,23 @@
             </button>
           </div>
 
-          <!-- Synchronisation avec un programme Google Sheets -->
-          <details class="sync-panel" id="sync-panel">
-            <summary>
-              Google Sheets sync
-              <span class="sync-last" id="sync-last"></span>
-            </summary>
-
-            <form id="sync-form" class="sync-form" novalidate>
-              <p class="form-hint">
-                Share your sheet with <strong>"Anyone with the link"</strong>
-                (Viewer), then paste its link. Columns: Week, Day, Session,
-                Exercise, Sets, Reps, Load, RPE, Comment
-                (<a href="assets/template-program.csv" download
-                  >download the template</a
-                >).
-              </p>
-
-              <label for="sync-url">Google Sheets link</label>
-              <input
-                type="url"
-                id="sync-url"
-                name="syncUrl"
-                placeholder="https://docs.google.com/spreadsheets/d/…/edit#gid=0"
-                required
-              />
-
-              <label class="sync-check">
-                <input type="checkbox" id="sync-on-load" name="syncOnLoad" />
-                Sync automatically when the page opens
-              </label>
-
-              <div class="sync-buttons">
-                <button type="submit" class="btn-secondary" id="sync-now">
-                  Sync now
-                </button>
-                <button type="button" class="btn-link" id="sync-forget">
-                  Forget this sheet
-                </button>
-              </div>
-
-              <p class="sync-status" id="sync-status" role="status"></p>
-            </form>
-          </details>
+          <!-- Import d'un programme Google Sheets -->
+          <div class="sheets-bar">
+            <button type="button" class="btn-sheets" id="sheets-import">
+              <span class="sheets-icon" aria-hidden="true">&#x21BB;</span>
+              Import from Google Sheets
+            </button>
+            <button
+              type="button"
+              class="btn-link"
+              id="sheets-settings"
+              aria-haspopup="dialog"
+              aria-controls="sync-modal"
+            >
+              Change sheet
+            </button>
+            <p class="sync-status" id="sync-status" role="status"></p>
+          </div>
 
           <p class="week-summary" id="week-summary" aria-live="polite"></p>
 
@@ -291,6 +265,62 @@
             <p class="form-error" id="form-error" role="alert"></p>
 
             <button type="submit">Save</button>
+          </form>
+        </div>
+      </aside>
+      <!-- ===== Modale d'import Google Sheets ===== -->
+      <aside
+        id="sync-modal"
+        class="modal"
+        role="dialog"
+        aria-modal="true"
+        aria-hidden="true"
+        aria-labelledby="sync-modal-title"
+      >
+        <div class="modal-content">
+          <button type="button" class="modal-close" aria-label="Close">
+            &times;
+          </button>
+          <h2 id="sync-modal-title">Import from Google Sheets</h2>
+
+          <form id="sync-form" class="sync-form" novalidate>
+            <ol class="sync-steps">
+              <li>
+                Write your program in Google Sheets with these columns:
+                <strong>Week, Day, Session, Exercise, Sets, Reps, Load, RPE,
+                  Comment</strong>
+                (<a href="assets/template-program.csv" download
+                  >download the template</a
+                >).
+              </li>
+              <li>
+                In Google Sheets: <strong>Share</strong> &rarr;
+                <strong>Anyone with the link</strong> &rarr; Viewer.
+              </li>
+              <li>Copy the link and paste it below.</li>
+            </ol>
+
+            <label for="sync-url">Google Sheets link</label>
+            <input
+              type="url"
+              id="sync-url"
+              name="syncUrl"
+              placeholder="https://docs.google.com/spreadsheets/d/…/edit#gid=0"
+              required
+            />
+
+            <label class="sync-check">
+              <input type="checkbox" id="sync-on-load" name="syncOnLoad" />
+              Import automatically when the page opens
+            </label>
+
+            <p class="form-error" id="sync-error" role="alert"></p>
+
+            <button type="submit" id="sync-now">Import</button>
+            <button type="button" class="btn-link" id="sync-forget">
+              Forget this sheet
+            </button>
+            <p class="sync-last" id="sync-last"></p>
           </form>
         </div>
       </aside>

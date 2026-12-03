@@ -469,17 +469,25 @@ modal.addEventListener("click", (event) => {
   }
 });
 
-// Échap pour fermer, Tab qui reste piégé dans la modale
+// Échap pour fermer, Tab qui reste piégé dans la modale ouverte
+// (il y en a deux : « Edit profile » et « Import from Google Sheets »)
 document.addEventListener("keydown", (event) => {
-  if (modal.getAttribute("aria-hidden") === "true") {
+  const openDialog = document.querySelector('.modal[aria-hidden="false"]');
+  if (!openDialog) {
     return;
   }
   if (event.key === "Escape") {
-    closeModal();
+    if (openDialog === modal) {
+      closeModal();
+    } else {
+      closeSyncModal();
+    }
     return;
   }
   if (event.key === "Tab") {
-    const focusables = modal.querySelectorAll("button, input, select");
+    const focusables = [
+      ...openDialog.querySelectorAll("button, input, select, a[href]"),
+    ].filter((element) => !element.disabled && element.offsetParent !== null);
     const first = focusables[0];
     const last = focusables[focusables.length - 1];
     if (event.shiftKey && document.activeElement === first) {
@@ -890,7 +898,10 @@ function renderGauges() {
 
 const SYNC_KEY = "dashboard-training-sync";
 
-const syncPanel = document.getElementById("sync-panel");
+const syncModal = document.getElementById("sync-modal");
+const sheetsImportButton = document.getElementById("sheets-import");
+const sheetsSettingsButton = document.getElementById("sheets-settings");
+const syncError = document.getElementById("sync-error");
 const syncForm = document.getElementById("sync-form");
 const syncUrlInput = document.getElementById("sync-url");
 const syncOnLoadInput = document.getElementById("sync-on-load");
@@ -1125,18 +1136,51 @@ function weekHasData(week) {
   return week.days.some((day) => day.exercises.length > 0 || day.title);
 }
 
+// Affiche le message sous le bouton d'import,
+// et aussi dans la fenêtre d'import si elle est ouverte et que c'est une erreur
 function setSyncStatus(message, type) {
   syncStatus.textContent = message;
   syncStatus.classList.toggle("is-success", type === "success");
   syncStatus.classList.toggle("is-error", type === "error");
+  syncError.textContent = type === "error" && isSyncModalOpen() ? message : "";
 }
 
 function renderSyncSettings() {
   syncUrlInput.value = syncSettings.url;
   syncOnLoadInput.checked = syncSettings.syncOnLoad;
   syncLast.textContent = syncSettings.lastSync
-    ? "· last sync " + new Date(syncSettings.lastSync).toLocaleString()
+    ? "Last import: " + new Date(syncSettings.lastSync).toLocaleString()
     : "";
+  // « Change sheet » n'a de sens que si un tableur est déjà enregistré
+  sheetsSettingsButton.hidden = !syncSettings.url;
+  syncForgetButton.hidden = !syncSettings.url;
+}
+
+function isSyncModalOpen() {
+  return syncModal.getAttribute("aria-hidden") === "false";
+}
+
+function openSyncModal() {
+  lastFocusedElement = document.activeElement;
+  renderSyncSettings();
+  syncError.textContent = "";
+  syncModal.setAttribute("aria-hidden", "false");
+  document.body.classList.add("modal-open");
+  syncUrlInput.focus();
+}
+
+function closeSyncModal() {
+  syncModal.setAttribute("aria-hidden", "true");
+  document.body.classList.remove("modal-open");
+  if (lastFocusedElement) {
+    lastFocusedElement.focus();
+  }
+}
+
+function setSyncLoading(isLoading) {
+  syncNowButton.disabled = isLoading;
+  sheetsImportButton.disabled = isLoading;
+  sheetsImportButton.classList.toggle("is-loading", isLoading);
 }
 
 // "1, 2, 3, 5" -> "1–3, 5" : plus lisible dans les messages
@@ -1162,8 +1206,8 @@ function syncFromSheet(isAutomatic) {
     return;
   }
 
-  setSyncStatus("Syncing…", "");
-  syncNowButton.disabled = true;
+  setSyncStatus("Importing from Google Sheets…", "");
+  setSyncLoading(true);
 
   fetch(csvUrl)
     .then((response) => {
@@ -1196,7 +1240,7 @@ function syncFromSheet(isAutomatic) {
           " will be replaced by the content of the sheet. Continue?"
         )
       ) {
-        setSyncStatus("Sync cancelled.", "");
+        setSyncStatus("Import cancelled.", "");
         return;
       }
 
@@ -1206,24 +1250,28 @@ function syncFromSheet(isAutomatic) {
       renderSyncSettings();
 
       let message =
-        "Synced: " + plural(result.exercises, "exercise") +
+        "Imported: " + plural(result.exercises, "exercise") +
         " in week(s) " + formatWeekList(numbers) + ".";
       if (result.ignored > 0) {
         message += " " + plural(result.ignored, "line") + " ignored (invalid week or day).";
       }
       setSyncStatus(message, "success");
+      if (isSyncModalOpen()) {
+        setSyncLoading(false); // réactive le bouton avant de lui rendre le focus
+        closeSyncModal();
+      }
     })
     .catch((error) => {
       console.error("Google Sheets sync failed", error);
       setSyncStatus(
         error.message === "http" || error.message === "private" || error instanceof TypeError
           ? "Cannot read the sheet. Check that it is shared with \"Anyone with the link\" and that you are online."
-          : "Sync failed: " + error.message,
+          : "Import failed: " + error.message,
         "error"
       );
     })
     .finally(() => {
-      syncNowButton.disabled = false;
+      setSyncLoading(false);
     });
 }
 
@@ -1249,7 +1297,26 @@ syncForgetButton.addEventListener("click", () => {
   syncSettings = { url: "", syncOnLoad: false, lastSync: "" };
   localStorage.removeItem(SYNC_KEY);
   renderSyncSettings();
+  closeSyncModal();
   setSyncStatus("Sheet forgotten. Your sessions are kept.", "");
+});
+
+// Le bouton principal : importe tout de suite si un tableur est déjà enregistré,
+// sinon ouvre la fenêtre pour coller le lien.
+sheetsImportButton.addEventListener("click", () => {
+  if (syncSettings.url) {
+    syncFromSheet(false);
+  } else {
+    openSyncModal();
+  }
+});
+
+sheetsSettingsButton.addEventListener("click", openSyncModal);
+syncModal.querySelector(".modal-close").addEventListener("click", closeSyncModal);
+syncModal.addEventListener("click", (event) => {
+  if (event.target === syncModal) {
+    closeSyncModal();
+  }
 });
 
 /* ===== 8. Démarrage ===== */
@@ -1282,6 +1349,5 @@ renderGauges();
 renderSyncSettings();
 
 if (syncSettings.url && syncSettings.syncOnLoad) {
-  syncPanel.open = true;
   syncFromSheet(true);
 }

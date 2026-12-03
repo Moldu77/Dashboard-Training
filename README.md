@@ -68,8 +68,8 @@ Dashboard Training est une application web pour planifier et suivre ses entraîn
    - Les titres de colonnes français marchent aussi : `Semaine`, `Jour`, `Séance`, `Exercice`, `Séries`, `Répétitions`, `Charge`, `RPE`, `Commentaire`.
    - Une ligne sans exercice sert seulement à nommer la séance du jour.
 2. Partage le tableur : *Partager → Tous les utilisateurs disposant du lien → Lecteur*.
-3. Dans le dashboard, ouvre **Google Sheets sync**, colle le lien et clique sur **Sync now**. L'onglet affiché dans le lien (`#gid=…`) est celui qui est lu.
-4. Coche **Sync automatically when the page opens** pour recharger le programme à chaque ouverture.
+3. Dans le dashboard, clique sur le bouton vert **Import from Google Sheets** (au-dessus du tableau de séances), colle le lien et clique sur **Import**. L'onglet affiché dans le lien (`#gid=…`) est celui qui est lu.
+4. Ensuite, un seul clic sur **Import from Google Sheets** suffit pour recharger le programme. **Change sheet** permet de changer de tableur, et **Import automatically when the page opens** importe le programme à chaque ouverture.
 
 > ⚠️ Les semaines présentes dans le tableur **remplacent** les mêmes semaines du dashboard (une confirmation est demandée lors d'une synchro manuelle). Les autres semaines ne sont pas modifiées. La synchronisation est **en lecture seule** : le dashboard ne modifie jamais le tableur.
 
@@ -178,7 +178,7 @@ Ranks go from **E** to **S** (20 / 40 / 60 / 75 / 90 % thresholds).
 
 1. Create a Google Sheet from [`assets/template-program.csv`](assets/template-program.csv) (*File → Import*). Columns: `Week`, `Day`, `Session`, `Exercise`, `Sets`, `Reps`, `Load`, `RPE`, `Comment` (French headers work too).
 2. Share it with *Anyone with the link → Viewer*.
-3. In the dashboard, open **Google Sheets sync**, paste the link and click **Sync now** (optionally enable auto-sync on page load).
+3. In the dashboard, click the green **Import from Google Sheets** button (above the session table), paste the link and click **Import**. Next time, one click on the button re-imports the program; **Change sheet** lets you pick another sheet.
 
 Weeks found in the sheet replace the same weeks in the dashboard; other weeks are kept. The sync is read-only: the dashboard never writes to the sheet.
 
