@@ -2,10 +2,17 @@ import { useState } from "react";
 import { NEN_TYPES } from "../config.js";
 import { getAffinity } from "../utils/nen.js";
 
-const WIDTH = 300;
+// Dessin plus large que haut : les noms des types (« Transmutation »…) doivent
+// tenir à gauche et à droite sans sortir de la carte
+const WIDTH = 350;
 const HEIGHT = 250;
-const CENTER = { x: 150, y: 122 };
+const CENTER = { x: 175, y: 122 };
 const RADIUS = 82;
+const LABEL_DISTANCE = 116; // en % du rayon : les noms juste après la pointe
+
+// L'infobulle (220px max) reste dans la carte : on limite sa position horizontale
+const TOOLTIP_MIN = 32; // en % de la largeur
+const TOOLTIP_MAX = 68;
 
 // Position d'un point : angle selon le type (le 1er en haut), distance selon le %
 function pointAt(index, percent) {
@@ -59,7 +66,7 @@ export default function NenHexagon({ scores, typeIndex }) {
 
         {NEN_TYPES.map((type, index) => {
           const point = shape[index];
-          const labelPoint = pointAt(index, 122);
+          const labelPoint = pointAt(index, LABEL_DISTANCE);
           const anchor =
             labelPoint.x < CENTER.x - 5 ? "end" : labelPoint.x > CENTER.x + 5 ? "start" : "middle";
           const isUserType = index === typeIndex;
@@ -95,7 +102,8 @@ export default function NenHexagon({ scores, typeIndex }) {
         <div
           className="nen-tooltip"
           style={{
-            left: (shape[hovered].x / WIDTH) * 100 + "%",
+            left:
+              Math.min(TOOLTIP_MAX, Math.max(TOOLTIP_MIN, (shape[hovered].x / WIDTH) * 100)) + "%",
             top: (shape[hovered].y / HEIGHT) * 100 + "%",
           }}
         >

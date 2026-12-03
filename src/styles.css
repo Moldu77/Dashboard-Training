@@ -1,13 +1,55 @@
 /* ===== Variables ===== */
+/* Direction artistique inspirée du manga Hunter × Hunter :
+   encre noire sur papier crème, cadres de cases épais, ombres nettes,
+   trames de points (screentones). La licence de Hunter reste sombre et dorée. */
 :root {
-  --bg: #12141a;
-  --card-bg: #1c1f27;
+  --bg: #f1ebdd; /* papier de la page */
+  --panel-bg: #fcf9f1; /* papier des cases (panneaux, modales) */
+  --field-bg: #fffdf8; /* champs de saisie */
+  --field-border: #8d8578;
+  --ink: #16130f; /* encre noire */
+  --on-ink: #fff; /* texte posé sur un fond d'encre */
+  --header-bg: #16130f; /* l'en-tête reste noir dans les deux thèmes */
+  --tone-bg: #ece4d0; /* fond des bandeaux tramés */
+  --grid-line: rgba(22, 19, 15, 0.22); /* grille de l'hexagone */
+  --text: var(--ink);
+  --text-muted: #5f594f;
+  --line-soft: rgba(22, 19, 15, 0.16);
+  --gold: #8a6312; /* doré foncé, lisible sur le papier */
+  --accent: #2b7a3d;
+  --danger: #b3261e;
+  --card-bg: #1b1915; /* licence de Hunter */
   --card-border: #c9a74a;
+  --radius: 4px;
+  --shadow: 4px 4px 0 var(--ink); /* ombre nette façon manga */
+  --shadow-small: 2px 2px 0 var(--ink);
+  /* Trame de points (screentone), réutilisée un peu partout */
+  --screentone: radial-gradient(rgba(22, 19, 15, 0.13) 1px, transparent 1.4px);
+  /* Lettrage des titres : gras, condensé */
+  --font-title: Impact, Haettenschweiler, "Arial Narrow Bold", "Franklin Gothic Bold",
+    "Arial Black", sans-serif;
+  color-scheme: light;
+}
+
+/* Mode sombre : page « en négatif », comme les pages noires des combats du manga.
+   On ne fait que changer les variables : tout le reste du CSS suit automatiquement.
+   L'attribut data-theme est posé sur <html> par App.jsx (bouton Dark / Light). */
+:root[data-theme="dark"] {
+  --bg: #121110;
+  --panel-bg: #1d1b17;
+  --field-bg: #27241f;
+  --field-border: #6f685c;
+  --ink: #ece4d2; /* « l'encre » devient claire : traits et cadres blancs */
+  --on-ink: #16130f;
+  --tone-bg: #2a2621;
+  --grid-line: rgba(236, 228, 210, 0.2);
+  --text-muted: #b1a996;
+  --line-soft: rgba(236, 228, 210, 0.14);
   --gold: #e3c46b;
-  --text: #f1f1f1;
-  --text-muted: #9aa0ad;
-  --accent: #3fae5a;
-  --radius: 14px;
+  --accent: #4cbb68;
+  --danger: #ef6b62;
+  --screentone: radial-gradient(rgba(236, 228, 210, 0.07) 1px, transparent 1.4px);
+  color-scheme: dark; /* listes déroulantes et cases à cocher en version sombre */
 }
 
 /* ===== Base ===== */
@@ -20,8 +62,11 @@
 body {
   margin: 0;
   font-family: "Segoe UI", Arial, sans-serif;
-  background: var(--bg);
   color: var(--text);
+  /* Papier avec une trame de points très légère */
+  background-color: var(--bg);
+  background-image: var(--screentone);
+  background-size: 7px 7px;
 }
 
 main {
@@ -30,12 +75,23 @@ main {
   padding: 24px 16px;
 }
 
+/* Titre façon couverture de manga : lettrage noir, penché, contour blanc */
 h1 {
+  position: relative;
   margin: 0;
+  padding: 4px 18px;
   text-align: center;
-  font-family: "Franklin Gothic Medium", "Arial Narrow", Arial, sans-serif;
-  color: var(--gold);
-  letter-spacing: 0.04em;
+  font-family: var(--font-title);
+  font-size: clamp(1.9rem, 7vw, 2.8rem);
+  font-weight: 900;
+  font-style: italic;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--ink);
+  background: var(--panel-bg);
+  border: 3px solid var(--ink);
+  box-shadow: var(--shadow);
+  transform: rotate(-1.5deg);
 }
 
 /* La page ne défile plus derrière la modale ouverte */
@@ -44,13 +100,20 @@ body.modal-open {
 }
 
 /* ===== En-tête et pied de page ===== */
+/* En-tête : bandeau d'encre avec des lignes de concentration (comme dans les cases d'action) */
 .site-header {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 10px;
-  padding: 18px 16px;
-  border-bottom: 1px solid rgba(227, 196, 107, 0.25);
+  gap: 14px;
+  padding: 22px 16px 18px;
+  background-color: var(--header-bg);
+  background-image: repeating-conic-gradient(
+    from 0deg at 50% 45%,
+    rgba(255, 255, 255, 0.11) 0deg 1.5deg,
+    transparent 1.5deg 7deg
+  );
+  border-bottom: 4px solid var(--ink);
 }
 
 .site-header ul {
@@ -63,16 +126,21 @@ body.modal-open {
 
 .site-header a {
   display: block;
-  padding: 6px 12px;
-  color: var(--text-muted);
+  padding: 5px 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  font-size: 0.85rem;
+  color: #fff;
   text-decoration: none;
-  border-radius: 999px;
+  border: 2px solid transparent;
 }
 
 .site-header a:hover,
 .site-header a:focus-visible {
-  color: var(--bg);
-  background: var(--gold);
+  color: var(--ink);
+  background: var(--panel-bg);
+  border-color: var(--ink);
   outline: none;
 }
 
@@ -85,7 +153,7 @@ body.modal-open {
   padding: 20px 16px 32px;
   font-size: 0.8rem;
   color: var(--text-muted);
-  border-top: 1px solid rgba(227, 196, 107, 0.15);
+  border-top: 3px solid var(--ink);
 }
 
 .site-footer p {
@@ -107,24 +175,35 @@ body.modal-open {
 
 /* ===== Carte de profil (style "Hunter License") ===== */
 .card-presentation {
+  /* La licence reste sombre et dorée : on redéfinit les variables
+     seulement à l'intérieur de la carte (elles « descendent » vers ses enfants) */
+  --text: #f6f1e4;
+  --text-muted: #b3ab9a;
+  --gold: #e3c46b;
   width: 100%;
   max-width: 360px;
   margin: 0 auto;
   padding: 16px;
-  background: linear-gradient(160deg, #262a35 0%, var(--card-bg) 60%);
+  color: var(--text);
+  background: linear-gradient(160deg, #2b2820 0%, var(--card-bg) 60%);
   border: 3px solid var(--card-border);
-  border-radius: var(--radius);
+  border-radius: 10px;
+  /* Cadre doré, puis contour d'encre et ombre nette façon manga */
   box-shadow:
-    0 0 0 1px #000,
-    0 10px 30px rgba(0, 0, 0, 0.5);
+    0 0 0 3px var(--ink),
+    7px 7px 0 3px var(--ink);
+}
+
+/* Colonne photo + rang */
+.card-side {
+  margin-bottom: 20px;
 }
 
 /* Photo + badge */
 .card-photo {
   position: relative;
   aspect-ratio: 1/1;
-  margin-bottom: 20px;
-  background: #2c303b;
+  background: #2b2820;
   border: 2px solid var(--gold);
   border-radius: 8px;
   overflow: hidden;
@@ -150,6 +229,34 @@ body.modal-open {
   padding: 6px;
 }
  
+/* Rang du Hunter sous la photo (E à S), couleur reprise des jauges (.rank-X) */
+.card-rank {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin: 10px 0 0;
+  padding: 6px 12px;
+  border: 1px solid var(--gauge-color);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.card-rank-label,
+.card-rank-aura {
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.card-rank-letter {
+  font-size: 1.6rem;
+  font-weight: 800;
+  line-height: 1;
+  color: var(--gauge-color);
+}
+
 /* Point d'interrogation affiché tant qu'il n'y a pas de photo */
 .card-photo-placeholder {
   position: absolute;
@@ -179,16 +286,18 @@ body.modal-open {
   margin: 8px 0 0;
   padding: 10px 18px;
   font-size: 0.95rem;
-  font-weight: 600;
-  color: var(--gold);
+  font-weight: 700;
+  color: var(--ink);
   cursor: pointer;
-  border: 1px solid var(--gold);
-  border-radius: 8px;
+  background: var(--field-bg);
+  border: 2px solid var(--ink);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-small);
 }
 
 #profile-form .btn-picture:hover {
-  color: var(--bg);
-  background: var(--gold);
+  color: var(--on-ink);
+  background: var(--ink);
 }
 
 /* Le champ caché garde le focus clavier : on l'affiche sur le bouton */
@@ -201,8 +310,8 @@ body.modal-open {
   width: 120px;
   height: 120px;
   object-fit: cover;
-  border: 2px solid var(--gold);
-  border-radius: 8px;
+  border: 3px solid var(--ink);
+  border-radius: var(--radius);
 }
 
 .modal-preview[hidden] {
@@ -249,8 +358,10 @@ body.modal-open {
 
 .card-presentation h3 {
   margin: 24px 0 12px;
-  font-size: 0.85rem;
-  letter-spacing: 0.12em;
+  font-family: var(--font-title);
+  font-size: 1rem;
+  font-style: italic;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--gold);
 }
@@ -267,11 +378,14 @@ body.modal-open {
   margin-top: 24px;
   padding: 10px;
   font: inherit;
-  font-weight: 600;
-  color: var(--bg);
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: #16130f; /* toujours foncé sur le doré, même en mode sombre */
   background: var(--gold);
-  border: none;
-  border-radius: 8px;
+  border: 2px solid var(--ink);
+  border-radius: var(--radius);
+  box-shadow: 3px 3px 0 #000;
   cursor: pointer;
 }
 
@@ -295,7 +409,10 @@ body.modal-open {
   align-items: center;
   justify-content: center;
   padding: 16px;
-  background: rgba(0, 0, 0, 0.7);
+  /* Fond assombri avec une grosse trame de points, comme un arrière-plan de manga */
+  background-color: rgba(22, 19, 15, 0.72);
+  background-image: radial-gradient(rgba(255, 255, 255, 0.08) 1.5px, transparent 2px);
+  background-size: 9px 9px;
   z-index: 10;
 }
 
@@ -311,31 +428,43 @@ body.modal-open {
   max-height: 90vh;
   overflow-y: auto;
   padding: 28px 24px;
-  background: var(--card-bg);
-  border: 2px solid var(--card-border);
+  background: var(--panel-bg);
+  border: 3px solid var(--ink);
   border-radius: var(--radius);
+  box-shadow: 6px 6px 0 #000;
 }
 
-.modal-content h2 {
-  margin: 0 0 20px;
-  color: var(--gold);
-  text-align: center;
+/* Titre de la modale : cartouche noir, comme un encadré de narration */
+/* « .modal » en plus : la modale du Nen est dans le panneau des stats,
+   il faut que cette règle passe avant celle des titres de panneau (.panel h2) */
+.modal .modal-content h2 {
+  display: block;
+  margin: 0 40px 24px 0; /* place pour la croix de fermeture */
+  padding: 6px 12px;
+  font-family: var(--font-title);
+  font-size: 1.2rem;
+  font-style: italic;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--on-ink);
+  background: var(--ink);
+  transform: rotate(-1deg);
 }
 
 .modal-close {
   position: absolute;
   top: 10px;
-  right: 14px;
-  font-size: 1.6rem;
+  right: 12px;
+  font-size: 1.8rem;
   line-height: 1;
-  color: var(--text-muted);
+  color: var(--ink);
   background: none;
   border: none;
   cursor: pointer;
 }
 
 .modal-close:hover {
-  color: var(--text);
+  color: var(--danger);
 }
 
 #profile-form {
@@ -346,6 +475,7 @@ body.modal-open {
 #profile-form label {
   margin: 12px 0 4px;
   font-size: 0.85rem;
+  font-weight: 600;
   color: var(--text-muted);
 }
 
@@ -354,20 +484,23 @@ body.modal-open {
   padding: 8px 10px;
   font: inherit;
   color: var(--text);
-  background: #2c303b;
-  border: 1px solid #444a58;
-  border-radius: 6px;
+  background: var(--field-bg);
+  border: 2px solid var(--field-border);
+  border-radius: var(--radius);
 }
 
 #profile-form button[type="submit"] {
   margin-top: 24px;
   padding: 10px;
   font: inherit;
-  font-weight: 600;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
   color: #fff;
   background: var(--accent);
-  border: none;
-  border-radius: 8px;
+  border: 2px solid var(--ink);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-small);
   cursor: pointer;
 }
 
@@ -375,14 +508,16 @@ body.modal-open {
 .records-fieldset {
   margin: 20px 0 0;
   padding: 12px 14px 14px;
-  border: 1px solid #444a58;
-  border-radius: 8px;
+  border: 2px solid var(--ink);
+  border-radius: var(--radius);
 }
 
 .records-fieldset legend {
   padding: 0 6px;
   font-size: 0.85rem;
-  color: var(--gold);
+  font-weight: 800;
+  text-transform: uppercase;
+  color: var(--ink);
 }
 
 .form-hint {
@@ -422,7 +557,7 @@ body.modal-open {
   min-height: 1.2em;
   margin: 14px 0 0;
   font-size: 0.85rem;
-  color: #ff7b72;
+  color: var(--danger);
 }
 
 /* ===== Boutons communs ===== */
@@ -434,34 +569,45 @@ body.modal-open {
   cursor: pointer;
 }
 
+/* Boutons « encrés » : contour noir et petite ombre nette */
 .btn-secondary,
 .btn-danger {
   padding: 7px 12px;
   font-size: 0.85rem;
-  font-weight: 600;
-  border-radius: 8px;
+  font-weight: 700;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-small);
 }
 
 .btn-secondary {
-  color: var(--gold);
-  background: transparent;
-  border: 1px solid var(--gold);
+  color: var(--ink);
+  background: var(--field-bg);
+  border: 2px solid var(--ink);
 }
 
 .btn-secondary:hover:not(:disabled) {
-  color: var(--bg);
-  background: var(--gold);
+  color: var(--on-ink);
+  background: var(--ink);
 }
 
 .btn-danger {
-  color: #ff7b72;
-  background: transparent;
-  border: 1px solid #ff7b72;
+  color: var(--danger);
+  background: var(--field-bg);
+  border: 2px solid var(--danger);
 }
 
 .btn-danger:hover:not(:disabled) {
-  color: var(--bg);
-  background: #ff7b72;
+  color: #fff;
+  background: var(--danger);
+}
+
+/* Effet « appuyé » : le bouton descend sur son ombre */
+.btn-secondary:active:not(:disabled),
+.btn-danger:active:not(:disabled),
+.btn-edit-profile:active,
+.btn-sheets:active:not(:disabled) {
+  box-shadow: none;
+  transform: translate(2px, 2px);
 }
 
 .btn-small {
@@ -475,13 +621,14 @@ body.modal-open {
   font-size: 1.3rem;
   line-height: 1;
   color: var(--text);
-  background: #2c303b;
-  border: 1px solid #444a58;
-  border-radius: 8px;
+  background: var(--field-bg);
+  border: 2px solid var(--ink);
+  border-radius: var(--radius);
 }
 
 .btn-icon:hover:not(:disabled) {
-  border-color: var(--gold);
+  color: var(--on-ink);
+  background: var(--ink);
 }
 
 .btn-link {
@@ -494,7 +641,7 @@ body.modal-open {
 }
 
 .btn-link:hover {
-  color: #ff7b72;
+  color: var(--danger);
 }
 
 button:disabled {
@@ -516,19 +663,29 @@ button:focus-visible,
   margin-top: 32px;
 }
 
+/* Chaque panneau est une case de manga : cadre d'encre épais + ombre nette */
 .panel {
   min-width: 0; /* empêche le tableau de déborder de la grille */
   padding: 18px 16px;
-  background: var(--card-bg);
-  border: 1px solid rgba(227, 196, 107, 0.35);
+  background: var(--panel-bg);
+  border: 3px solid var(--ink);
   border-radius: var(--radius);
+  box-shadow: var(--shadow);
 }
 
+/* Titre de panneau : cartouche noir penché, comme un encadré de narration */
 .panel h2 {
+  display: inline-block;
   margin: 0;
-  font-size: 1.15rem;
-  color: var(--gold);
+  padding: 4px 12px;
+  font-family: var(--font-title);
+  font-size: 1.3rem;
+  font-style: italic;
   letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--on-ink);
+  background: var(--ink);
+  transform: rotate(-1.5deg);
 }
 
 /* ===== Tableau de séances ===== */
@@ -551,9 +708,15 @@ button:focus-visible,
 .exercise-table input {
   font: inherit;
   color: var(--text);
-  background: #2c303b;
-  border: 1px solid #444a58;
-  border-radius: 6px;
+  background: var(--field-bg);
+  border: 2px solid var(--field-border);
+  border-radius: var(--radius);
+}
+
+.week-nav select:focus,
+.day-title:focus,
+.exercise-table input:focus {
+  border-color: var(--ink);
 }
 
 .week-nav select {
@@ -576,9 +739,9 @@ button:focus-visible,
   gap: 8px 14px;
   margin-top: 14px;
   padding: 12px;
-  background: rgba(63, 174, 90, 0.08);
-  border: 1px solid rgba(63, 174, 90, 0.45);
-  border-radius: 10px;
+  background: rgba(43, 122, 61, 0.07);
+  border: 2px dashed var(--accent);
+  border-radius: var(--radius);
 }
 
 .btn-sheets {
@@ -587,11 +750,12 @@ button:focus-visible,
   gap: 8px;
   padding: 9px 16px;
   font: inherit;
-  font-weight: 700;
+  font-weight: 800;
   color: #fff;
   background: var(--accent);
-  border: none;
-  border-radius: 8px;
+  border: 2px solid var(--ink);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-small);
   cursor: pointer;
 }
 
@@ -635,7 +799,7 @@ button:focus-visible,
 }
 
 .sync-status.is-error {
-  color: #ff7b72;
+  color: var(--danger);
 }
 
 /* Formulaire de la modale d'import */
@@ -673,9 +837,9 @@ button:focus-visible,
   padding: 8px 10px;
   font: inherit;
   color: var(--text);
-  background: #2c303b;
-  border: 1px solid #444a58;
-  border-radius: 6px;
+  background: var(--field-bg);
+  border: 2px solid var(--field-border);
+  border-radius: var(--radius);
 }
 
 .sync-form .sync-check {
@@ -689,11 +853,12 @@ button:focus-visible,
   margin-top: 16px;
   padding: 10px;
   font: inherit;
-  font-weight: 600;
+  font-weight: 800;
   color: #fff;
   background: var(--accent);
-  border: none;
-  border-radius: 8px;
+  border: 2px solid var(--ink);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-small);
   cursor: pointer;
 }
 
@@ -715,18 +880,23 @@ button:focus-visible,
   outline-offset: 2px;
 }
 
+/* Résumé de la semaine : bandeau tramé, comme une case de transition */
 .week-summary {
   margin: 14px 0;
   padding: 8px 12px;
   font-size: 0.85rem;
-  color: var(--gold);
-  background: rgba(227, 196, 107, 0.08);
-  border-radius: 8px;
+  font-weight: 600;
+  color: var(--ink);
+  background-color: var(--tone-bg);
+  background-image: var(--screentone);
+  background-size: 5px 5px;
+  border: 2px solid var(--ink);
+  border-radius: var(--radius);
 }
 
 .day {
   padding: 12px 0;
-  border-top: 1px solid rgba(255, 255, 255, 0.07);
+  border-top: 2px solid var(--ink);
 }
 
 .day-header {
@@ -739,10 +909,12 @@ button:focus-visible,
 .day-header h3 {
   width: 92px;
   margin: 0;
-  font-size: 0.8rem;
-  letter-spacing: 0.1em;
+  font-family: var(--font-title);
+  font-size: 1rem;
+  font-style: italic;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: var(--gold);
+  color: var(--ink);
 }
 
 .day-title {
@@ -763,7 +935,7 @@ button:focus-visible,
 
 .is-rest .day-title:hover,
 .is-rest .day-title:focus {
-  border-color: #444a58;
+  border-color: var(--field-border);
 }
 
 .table-wrapper {
@@ -780,11 +952,11 @@ button:focus-visible,
 .exercise-table th {
   padding: 4px;
   font-size: 0.7rem;
-  font-weight: 600;
+  font-weight: 800;
   letter-spacing: 0.06em;
   text-align: left;
   text-transform: uppercase;
-  color: var(--text-muted);
+  color: var(--ink);
 }
 
 .exercise-table td {
@@ -826,18 +998,23 @@ button:focus-visible,
   color: var(--text-muted);
 }
 
-.btn-delete:hover {
-  color: #ff7b72;
-  border-color: #ff7b72;
+.btn-delete:hover:not(:disabled) {
+  color: #fff;
+  background: var(--danger);
+  border-color: var(--danger);
 }
 
 /* ===== Jauges ===== */
 .gauges h3 {
-  margin: 20px 0 10px;
-  font-size: 0.8rem;
-  letter-spacing: 0.12em;
+  margin: 22px 0 10px;
+  padding-bottom: 4px;
+  font-family: var(--font-title);
+  font-size: 1rem;
+  font-style: italic;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--text-muted);
+  color: var(--ink);
+  border-bottom: 2px solid var(--ink);
 }
 
 .gauge-hint {
@@ -865,8 +1042,18 @@ button:focus-visible,
   margin-bottom: 5px;
 }
 
+/* Textes longs (noms de mouvements, détails) : retour à la ligne plutôt que débordement */
+.gauges {
+  overflow-wrap: break-word;
+}
+
+.gauge-label,
+.gauge-value {
+  min-width: 0;
+}
+
 .gauge-label {
-  font-weight: 600;
+  font-weight: 800;
 }
 
 .gauge-value {
@@ -878,46 +1065,51 @@ button:focus-visible,
 
 .gauge-rank {
   width: 26px;
-  font-weight: 800;
+  font-family: var(--font-title);
+  font-size: 1.15rem;
+  font-style: italic;
   text-align: center;
   color: var(--gauge-color);
 }
 
+/* Barre : cadre d'encre, fond papier, remplissage couleur + trame de points */
 .gauge-bar {
-  height: 12px;
+  height: 14px;
   overflow: hidden;
-  background: #2c303b;
-  border: 1px solid #444a58;
-  border-radius: 999px;
+  background: var(--field-bg);
+  border: 2px solid var(--ink);
+  border-radius: var(--radius);
 }
 
 .gauge-fill {
   height: 100%;
-  background: linear-gradient(90deg, var(--gauge-color), #fff6d5);
-  border-radius: 999px;
+  background-color: var(--gauge-color);
+  background-image: radial-gradient(rgba(255, 255, 255, 0.35) 1px, transparent 1.4px);
+  background-size: 4px 4px;
+  border-right: 2px solid var(--ink);
   transition: width 0.5s ease;
 }
 
-/* Couleur selon le rang */
+/* Couleur selon le rang (lisible sur le papier comme sur la licence sombre) */
 .rank-E,
 .rank-D {
-  --gauge-color: #8a8f9c;
+  --gauge-color: #857d70;
 }
 
 .rank-C {
-  --gauge-color: #3fae5a;
+  --gauge-color: #2e9a4a;
 }
 
 .rank-B {
-  --gauge-color: #3a8ee6;
+  --gauge-color: #2f74c9;
 }
 
 .rank-A {
-  --gauge-color: #a86be3;
+  --gauge-color: #8c4fd2;
 }
 
 .rank-S {
-  --gauge-color: #e3c46b;
+  --gauge-color: #c99a2e;
 }
 
 /* ===== Type d'aura (Nen) ===== */
@@ -936,9 +1128,11 @@ button:focus-visible,
 
 .nen-type-name {
   margin: 4px 0 2px;
-  font-size: 1.15rem;
-  font-weight: 700;
-  color: var(--text);
+  font-family: var(--font-title);
+  font-size: 1.45rem;
+  font-style: italic;
+  letter-spacing: 0.02em;
+  color: var(--ink);
 }
 
 .nen-type-hint {
@@ -950,12 +1144,13 @@ button:focus-visible,
 .nen-aura {
   display: inline-block;
   margin: 10px 0 0;
-  padding: 3px 10px;
+  padding: 3px 12px;
   font-size: 0.8rem;
-  font-weight: 600;
-  color: var(--text);
-  border: 1px solid var(--gold);
-  border-radius: 999px;
+  font-weight: 800;
+  text-transform: uppercase;
+  color: var(--on-ink);
+  background: var(--ink);
+  border-radius: var(--radius);
 }
 
 .nen-chart {
@@ -966,27 +1161,29 @@ button:focus-visible,
 .nen-chart svg {
   display: block;
   width: 100%;
+  max-width: 360px;
   height: auto;
-  overflow: visible;
+  margin: 0 auto;
+  overflow: hidden; /* rien ne dépasse de la carte */
 }
 
-/* Grille discrète, forme dorée, contour fin */
+/* Grille au crayon, forme dorée cernée d'encre */
 .nen-grid {
   fill: none;
-  stroke: rgba(255, 255, 255, 0.12);
+  stroke: var(--grid-line);
   stroke-width: 1;
 }
 
 .nen-shape {
-  fill: rgba(227, 196, 107, 0.22);
-  stroke: var(--gold);
-  stroke-width: 2;
+  fill: rgba(201, 154, 46, 0.35);
+  stroke: var(--ink);
+  stroke-width: 2.5;
   stroke-linejoin: round;
 }
 
 .nen-dot {
-  fill: var(--gold);
-  stroke: var(--card-bg);
+  fill: var(--ink);
+  stroke: var(--panel-bg);
   stroke-width: 2;
 }
 
@@ -1005,19 +1202,35 @@ button:focus-visible,
   fill: var(--text);
 }
 
+/* Info-bulle en forme de bulle de dialogue */
 .nen-tooltip {
   position: absolute;
   z-index: 2;
-  max-width: 220px;
-  padding: 6px 10px;
+  width: max-content;
+  max-width: min(220px, 90%);
+  padding: 8px 12px;
   font-size: 0.75rem;
-  color: var(--text);
+  color: var(--ink);
   text-align: left;
   pointer-events: none;
-  background: #0b0c10;
-  border: 1px solid #444a58;
-  border-radius: 6px;
-  transform: translate(-50%, calc(-100% - 12px));
+  background: var(--field-bg);
+  border: 2px solid var(--ink);
+  border-radius: 16px;
+  transform: translate(-50%, calc(-100% - 14px));
+}
+
+/* Petite pointe de la bulle */
+.nen-tooltip::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -9px;
+  width: 14px;
+  height: 14px;
+  background: var(--field-bg);
+  border-right: 2px solid var(--ink);
+  border-bottom: 2px solid var(--ink);
+  transform: translateX(-50%) rotate(45deg);
 }
 
 .nen-type-list {
@@ -1034,14 +1247,15 @@ button:focus-visible,
   gap: 6px;
   padding: 4px 6px;
   color: var(--text-muted);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  border-bottom: 1px solid var(--line-soft);
 }
 
+/* Type de l'utilisateur : surligné à l'encre */
 .nen-type-list li.is-user-type {
-  font-weight: 700;
-  color: var(--text);
-  background: rgba(227, 196, 107, 0.1);
-  border-radius: 4px;
+  font-weight: 800;
+  color: var(--on-ink);
+  background: var(--ink);
+  border-radius: var(--radius);
 }
 
 .nen-list-score,
@@ -1065,14 +1279,18 @@ button:focus-visible,
 
 .nen-help h3 {
   margin: 20px 0 8px;
-  font-size: 0.85rem;
-  letter-spacing: 0.1em;
+  padding-bottom: 3px;
+  font-family: var(--font-title);
+  font-size: 1rem;
+  font-style: italic;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--gold);
+  color: var(--ink);
+  border-bottom: 2px solid var(--ink);
 }
 
 .nen-help h3:first-child {
-  margin-top: 0;
+  margin-top: 4px;
 }
 
 .nen-help p {
@@ -1105,9 +1323,13 @@ button:focus-visible,
     padding: 14px;
   }
 
+  .card-side {
+    margin-bottom: 16px;
+  }
+
   .card-photo {
     width: 150px;
-    margin: 0 auto 16px;
+    margin: 0 auto;
   }
 
   .card-photo .card-badge {
@@ -1171,7 +1393,7 @@ button:focus-visible,
     align-items: start;
   }
 
-  .card-photo {
+  .card-side {
     grid-column: 1;
     grid-row: 1 / span 4;
     margin-bottom: 0;
@@ -1211,9 +1433,10 @@ button:focus-visible,
     gap: 6px;
     margin-bottom: 10px;
     padding: 10px 44px 10px 10px;
-    background: rgba(255, 255, 255, 0.03);
-    border: 1px solid #444a58;
-    border-radius: 8px;
+    background: var(--panel-bg);
+    border: 2px solid var(--ink);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-small);
   }
 
   .exercise-table td {
@@ -1228,6 +1451,7 @@ button:focus-visible,
     content: attr(data-label);
     margin-bottom: 2px;
     font-size: 0.65rem;
+    font-weight: 800;
     letter-spacing: 0.06em;
     text-transform: uppercase;
     color: var(--text-muted);
@@ -1266,8 +1490,79 @@ button:focus-visible,
 }
 
 /* ===== Version React / PWA ===== */
-.btn-install {
-  margin-top: 4px;
+/* Boutons de l'en-tête : mode sombre + installation */
+.header-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+/* Interrupteur mode sombre : petit rail avec un rond qui glisse */
+.theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 12px 5px 6px;
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #fff;
+  cursor: pointer;
+  background: transparent;
+  border: 2px solid #fff;
+  border-radius: 999px;
+}
+
+.theme-toggle-track {
+  position: relative;
+  width: 40px;
+  height: 22px;
+  background: #fff;
+  border-radius: 999px;
+}
+
+.theme-toggle-thumb {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  font-size: 0.7rem;
+  line-height: 1;
+  color: #fff;
+  background: var(--header-bg);
+  border-radius: 50%;
+  transition: transform 0.2s ease;
+}
+
+/* Mode sombre activé : le rond passe à droite, rail doré */
+.theme-toggle[aria-pressed="true"] .theme-toggle-track {
+  background: #e3c46b;
+}
+
+.theme-toggle[aria-pressed="true"] .theme-toggle-thumb {
+  transform: translateX(18px);
+}
+
+.theme-toggle:hover {
+  color: var(--header-bg);
+  background: #fff;
+  border-color: #fff;
+}
+
+.theme-toggle:hover .theme-toggle-track {
+  outline: 2px solid var(--header-bg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .theme-toggle-thumb {
+    transition: none;
+  }
 }
 
 .storage-error {
@@ -1309,12 +1604,12 @@ button:focus-visible,
   padding: 6px 8px 4px;
   font: inherit;
   font-size: 0.8rem;
-  font-weight: 600;
+  font-weight: 700;
   color: var(--text);
   cursor: pointer;
-  background: #2c303b;
-  border: 1px solid #444a58;
-  border-radius: 10px;
+  background: var(--field-bg);
+  border: 2px solid var(--ink);
+  border-radius: var(--radius);
 }
 
 .day-tab-all {
@@ -1334,22 +1629,23 @@ button:focus-visible,
 
 .day-tab.is-done {
   color: var(--text-muted);
-  border-color: rgba(63, 174, 90, 0.5);
+  border-color: var(--accent);
 }
 
 .day-tab.is-done .day-tab-mark {
   color: var(--accent);
 }
 
-/* Onglet sélectionné */
+/* Onglet sélectionné : plein d'encre, avec une petite ombre */
 .day-tab[aria-pressed="true"] {
-  color: var(--bg);
-  background: var(--gold);
-  border-color: var(--gold);
+  color: var(--on-ink);
+  background: var(--ink);
+  border-color: var(--ink);
+  box-shadow: 2px 2px 0 var(--gold);
 }
 
 .day-tab[aria-pressed="true"] .day-tab-mark {
-  color: var(--bg);
+  color: var(--on-ink);
 }
 
 .done-toggle {
@@ -1369,11 +1665,12 @@ button:focus-visible,
 .week-complete {
   margin: 8px 0;
   padding: 12px;
+  font-weight: 700;
   text-align: center;
   color: var(--accent);
-  background: rgba(63, 174, 90, 0.08);
-  border: 1px solid rgba(63, 174, 90, 0.45);
-  border-radius: 10px;
+  background: rgba(43, 122, 61, 0.07);
+  border: 2px dashed var(--accent);
+  border-radius: var(--radius);
 }
 
 /* Case « Done » */
@@ -1383,11 +1680,12 @@ button:focus-visible,
   gap: 6px;
   padding: 4px 10px 4px 6px;
   font-size: 0.8rem;
-  font-weight: 600;
+  font-weight: 700;
   color: var(--text-muted);
   cursor: pointer;
-  border: 1px solid #444a58;
-  border-radius: 999px;
+  background: var(--field-bg);
+  border: 2px solid var(--field-border);
+  border-radius: var(--radius);
 }
 
 .day-done input {
@@ -1400,7 +1698,7 @@ button:focus-visible,
 
 .day-done:has(input:checked) {
   color: var(--accent);
-  border-color: rgba(63, 174, 90, 0.6);
+  border-color: var(--accent);
 }
 
 .day-done:has(input:focus-visible) {
@@ -1438,10 +1736,11 @@ button:focus-visible,
   justify-content: space-between;
   gap: 2px 12px;
   padding: 6px 0;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  border-bottom: 1px solid var(--line-soft);
 }
 
 .recap-name {
+  font-weight: 600;
   color: var(--text);
 }
 
@@ -1511,8 +1810,8 @@ button:focus-visible,
     z-index: 3;
     margin: 0 -12px 6px;
     padding: 8px 12px;
-    background: var(--card-bg);
-    border-bottom: 1px solid rgba(227, 196, 107, 0.2);
+    background: var(--panel-bg);
+    border-bottom: 2px solid var(--ink);
   }
 
   .day-tabs {

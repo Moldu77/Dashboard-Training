@@ -8,13 +8,21 @@
       name="description"
       content="Training planner dashboard, character-sheet style: profile card, weekly sessions and Nen-inspired stats."
     />
-    <meta name="theme-color" content="#12141a" />
+    <meta name="theme-color" content="#16130f" />
     <link rel="icon" href="/favicon.ico" sizes="48x48" />
     <link rel="icon" href="/icon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon-180x180.png" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="Training" />
+    <!-- Applique le thème enregistré avant l'affichage (évite un flash clair en mode sombre) -->
+    <script>
+      try {
+        if (JSON.parse(localStorage.getItem("dashboard-training-theme")) === "dark") {
+          document.documentElement.dataset.theme = "dark";
+        }
+      } catch (error) {}
+    </script>
   </head>
   <body>
     <div id="root"></div>

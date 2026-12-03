@@ -155,6 +155,7 @@ export const STORAGE_KEYS = {
   profile: "dashboard-training-profile",
   planning: "dashboard-training-planning",
   sync: "dashboard-training-sync",
+  theme: "dashboard-training-theme", // "light" ou "dark"
 };
 
 // Photo de profil : carré de 1080 px au maximum, en JPEG qualité 0,9.

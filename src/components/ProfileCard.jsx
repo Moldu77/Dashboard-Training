@@ -1,8 +1,10 @@
-import { formatRecord, getDiscipline } from "../utils/format.js";
+import { formatRecord, getDiscipline, getRank } from "../utils/format.js";
 
-// Carte de profil façon « licence de Hunter » : photo, badge, infos et records
-export default function ProfileCard({ profile, onEdit }) {
+// Carte de profil façon « licence de Hunter » : photo, badge, rang, infos et records
+export default function ProfileCard({ profile, stats, onEdit }) {
   const discipline = getDiscipline(profile);
+  // Rang calculé à partir du niveau d'aura (moyenne des 4 principes du Nen)
+  const rank = getRank(stats.aura);
   const fullName = (profile.firstname + " " + profile.lastname).trim();
 
   const infos = [
@@ -24,22 +26,32 @@ export default function ProfileCard({ profile, onEdit }) {
         Hunter profile
       </h2>
 
-      <div className="card-photo">
-        {profile.photo && (
+      {/* Colonne de gauche : photo + rang du Hunter juste en dessous */}
+      <div className="card-side">
+        <div className="card-photo">
+          {profile.photo && (
+            <img
+              src={profile.photo}
+              alt={fullName ? "Profile photo of " + fullName : "Profile photo"}
+              className="personal-picture"
+            />
+          )}
+          <span className="card-photo-placeholder" aria-hidden="true">
+            ?
+          </span>
           <img
-            src={profile.photo}
-            alt={fullName ? "Profile photo of " + fullName : "Profile photo"}
-            className="personal-picture"
+            className="card-badge"
+            src={discipline.badge}
+            alt={"Discipline: " + discipline.label}
           />
-        )}
-        <span className="card-photo-placeholder" aria-hidden="true">
-          ?
-        </span>
-        <img
-          className="card-badge"
-          src={discipline.badge}
-          alt={"Discipline: " + discipline.label}
-        />
+        </div>
+
+        {/* Rang de E à S, le même que celui du niveau d'aura dans les stats */}
+        <p className={"card-rank rank-" + rank}>
+          <span className="card-rank-label">Hunter rank</span>
+          <span className="card-rank-letter">{rank}</span>
+          <span className="card-rank-aura">Aura level {stats.aura}</span>
+        </p>
       </div>
 
       <dl className="card-infos">
