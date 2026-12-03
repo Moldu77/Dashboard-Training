@@ -4,9 +4,9 @@ import { getAffinity } from "../utils/nen.js";
 
 // Dessin plus large que haut : les noms des types (« Transmutation »…) doivent
 // tenir à gauche et à droite sans sortir de la carte
-const WIDTH = 350;
+const WIDTH = 370;
 const HEIGHT = 250;
-const CENTER = { x: 175, y: 122 };
+const CENTER = { x: 185, y: 122 };
 const RADIUS = 82;
 const LABEL_DISTANCE = 116; // en % du rayon : les noms juste après la pointe
 

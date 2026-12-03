@@ -62,6 +62,7 @@
 body {
   margin: 0;
   font-family: "Segoe UI", Arial, sans-serif;
+  line-height: 1.5; /* lignes plus espacées : plus facile à lire */
   color: var(--text);
   /* Papier avec une trame de points très légère */
   background-color: var(--bg);
@@ -481,12 +482,19 @@ body.modal-open {
 
 #profile-form input,
 #profile-form select {
-  padding: 8px 10px;
+  padding: 9px 10px;
   font: inherit;
   color: var(--text);
   background: var(--field-bg);
-  border: 2px solid var(--field-border);
+  border: 1px solid var(--field-border);
   border-radius: var(--radius);
+}
+
+#profile-form input:focus,
+#profile-form select:focus,
+.sync-form input[type="url"]:focus {
+  border-color: var(--ink);
+  box-shadow: 0 0 0 1px var(--ink);
 }
 
 #profile-form button[type="submit"] {
@@ -659,14 +667,14 @@ button:focus-visible,
 /* ===== Grille : tableau + jauges ===== */
 .dashboard-grid {
   display: grid;
-  gap: 24px;
-  margin-top: 32px;
+  gap: 32px;
+  margin-top: 40px;
 }
 
 /* Chaque panneau est une case de manga : cadre d'encre épais + ombre nette */
 .panel {
   min-width: 0; /* empêche le tableau de déborder de la grille */
-  padding: 18px 16px;
+  padding: 24px 24px 28px;
   background: var(--panel-bg);
   border: 3px solid var(--ink);
   border-radius: var(--radius);
@@ -703,20 +711,24 @@ button:focus-visible,
   gap: 6px;
 }
 
+/* Champs : trait fin (les cadres épais sont réservés aux panneaux et aux boutons,
+   sinon tout ressemble à une grille et la page devient chargée) */
 .week-nav select,
 .day-title,
 .exercise-table input {
   font: inherit;
   color: var(--text);
   background: var(--field-bg);
-  border: 2px solid var(--field-border);
+  border: 1px solid var(--field-border);
   border-radius: var(--radius);
 }
 
+/* Au clic, le champ prend un trait d'encre plus épais */
 .week-nav select:focus,
 .day-title:focus,
 .exercise-table input:focus {
   border-color: var(--ink);
+  box-shadow: 0 0 0 1px var(--ink);
 }
 
 .week-nav select {
@@ -727,8 +739,8 @@ button:focus-visible,
 .week-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 14px;
+  gap: 10px;
+  margin-top: 20px;
 }
 
 /* ===== Import Google Sheets ===== */
@@ -737,8 +749,8 @@ button:focus-visible,
   flex-wrap: wrap;
   align-items: center;
   gap: 8px 14px;
-  margin-top: 14px;
-  padding: 12px;
+  margin-top: 18px;
+  padding: 14px;
   background: rgba(43, 122, 61, 0.07);
   border: 2px dashed var(--accent);
   border-radius: var(--radius);
@@ -838,7 +850,7 @@ button:focus-visible,
   font: inherit;
   color: var(--text);
   background: var(--field-bg);
-  border: 2px solid var(--field-border);
+  border: 1px solid var(--field-border);
   border-radius: var(--radius);
 }
 
@@ -882,9 +894,9 @@ button:focus-visible,
 
 /* Résumé de la semaine : bandeau tramé, comme une case de transition */
 .week-summary {
-  margin: 14px 0;
-  padding: 8px 12px;
-  font-size: 0.85rem;
+  margin: 18px 0 20px;
+  padding: 10px 14px;
+  font-size: 0.9rem;
   font-weight: 600;
   color: var(--ink);
   background-color: var(--tone-bg);
@@ -894,9 +906,14 @@ button:focus-visible,
   border-radius: var(--radius);
 }
 
+/* Jours séparés par un trait pointillé léger, avec de l'air autour */
 .day {
-  padding: 12px 0;
-  border-top: 2px solid var(--ink);
+  padding: 22px 0 20px;
+  border-top: 2px dashed var(--line-soft);
+}
+
+.day:first-child {
+  border-top: none;
 }
 
 .day-header {
@@ -939,7 +956,7 @@ button:focus-visible,
 }
 
 .table-wrapper {
-  margin-top: 10px;
+  margin-top: 14px;
   overflow-x: auto;
 }
 
@@ -950,7 +967,8 @@ button:focus-visible,
 }
 
 .exercise-table th {
-  padding: 4px;
+  padding: 4px 5px 6px;
+  white-space: nowrap; /* « LOAD (KG) » sur une seule ligne */
   font-size: 0.7rem;
   font-weight: 800;
   letter-spacing: 0.06em;
@@ -960,12 +978,12 @@ button:focus-visible,
 }
 
 .exercise-table td {
-  padding: 3px;
+  padding: 5px;
 }
 
 .exercise-table input {
   width: 100%;
-  padding: 5px 6px;
+  padding: 7px 8px;
 }
 
 .col-sets,
@@ -977,8 +995,13 @@ button:focus-visible,
 /* Noms d'exercice souvent longs : on leur réserve plus de place
    (seulement quand le tableau est affiché en colonnes, à partir de 720px) */
 @media (min-width: 720px) {
+  /* Nom d'exercice et commentaire se partagent la place */
   .exercise-table .col-name {
-    width: 32%;
+    width: 24%;
+  }
+
+  .exercise-table .col-comment {
+    min-width: 140px;
   }
 
   /* Ordinateur : les cases des séries restent sur une seule ligne */
@@ -1102,7 +1125,7 @@ button:focus-visible,
 
 /* ===== Jauges ===== */
 .gauges h3 {
-  margin: 22px 0 10px;
+  margin: 32px 0 16px;
   padding-bottom: 4px;
   font-family: var(--font-title);
   font-size: 1rem;
@@ -1121,7 +1144,7 @@ button:focus-visible,
 .gauge-list {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 20px;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -1154,7 +1177,7 @@ button:focus-visible,
 
 .gauge-value {
   flex: 1;
-  font-size: 0.8rem;
+  font-size: 0.85rem;
   text-align: right;
   color: var(--text-muted);
 }
@@ -1232,8 +1255,8 @@ button:focus-visible,
 }
 
 .nen-type-hint {
-  margin: 0;
-  font-size: 0.8rem;
+  margin: 4px 0 0;
+  font-size: 0.875rem;
   color: var(--text-muted);
 }
 
@@ -1257,7 +1280,7 @@ button:focus-visible,
 .nen-chart svg {
   display: block;
   width: 100%;
-  max-width: 360px;
+  max-width: 380px;
   height: auto;
   margin: 0 auto;
   overflow: hidden; /* rien ne dépasse de la carte */
@@ -1289,7 +1312,7 @@ button:focus-visible,
 }
 
 .nen-label {
-  font-size: 11px;
+  font-size: 12.5px;
   fill: var(--text-muted);
 }
 
@@ -1330,18 +1353,18 @@ button:focus-visible,
 }
 
 .nen-type-list {
-  margin: 6px 0 0;
+  margin: 12px 0 0;
   padding: 0;
   list-style: none;
-  font-size: 0.8rem;
+  font-size: 0.875rem;
   text-align: left;
 }
 
 .nen-type-list li {
   display: grid;
-  grid-template-columns: 1fr 48px 64px;
+  grid-template-columns: 1fr 48px 72px;
   gap: 6px;
-  padding: 4px 6px;
+  padding: 7px 8px;
   color: var(--text-muted);
   border-bottom: 1px solid var(--line-soft);
 }
@@ -1363,7 +1386,7 @@ button:focus-visible,
 .gauge-help {
   display: flex;
   justify-content: center;
-  margin-top: 22px;
+  margin-top: 32px;
 }
 
 /* Contenu de la modale « How is the Nen calculated? » */
@@ -1587,7 +1610,7 @@ button:focus-visible,
   }
 
   .dashboard-grid {
-    grid-template-columns: minmax(0, 1fr) 320px;
+    grid-template-columns: minmax(0, 1fr) 360px;
     align-items: start;
   }
 
@@ -1815,7 +1838,7 @@ button:focus-visible,
 }
 
 .btn-add-exercise {
-  margin-top: 8px;
+  margin-top: 12px;
 }
 
 /* Jour terminé : version compacte en lecture seule */
@@ -1860,16 +1883,16 @@ button:focus-visible,
 /* ===== Téléphone : lecture plus confortable ===== */
 @media (max-width: 719px) {
   main {
-    padding: 16px 10px;
+    padding: 20px 12px;
   }
 
   .dashboard-grid {
-    margin-top: 20px;
-    gap: 16px;
+    margin-top: 28px;
+    gap: 28px;
   }
 
   .panel {
-    padding: 14px 12px;
+    padding: 18px 16px 22px;
   }
 
   /* 16px minimum : sinon l'iPhone zoome dans la page à chaque champ touché */
@@ -1898,7 +1921,7 @@ button:focus-visible,
   .week-actions {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-    gap: 6px;
+    gap: 8px;
   }
 
   .week-actions button {
@@ -1916,8 +1939,8 @@ button:focus-visible,
     position: sticky;
     top: 0;
     z-index: 3;
-    margin: 0 -12px 6px;
-    padding: 8px 12px;
+    margin: 0 -16px 6px;
+    padding: 10px 16px;
     background: var(--panel-bg);
     border-bottom: 2px solid var(--ink);
   }
@@ -1935,7 +1958,7 @@ button:focus-visible,
   }
 
   .day {
-    padding: 14px 0;
+    padding: 18px 0;
   }
 
   /* En-tête du jour : nom du jour + case Done, puis le nom de séance en dessous */
@@ -1970,11 +1993,23 @@ button:focus-visible,
     height: 22px;
   }
 
-  /* Cartes d'exercice : nom bien visible, chiffres plus grands */
+  /* Cartes d'exercice : nom bien visible, chiffres plus grands, de l'air entre les lignes */
   .exercise-table tr {
-    gap: 8px;
-    padding: 12px 48px 12px 12px;
+    gap: 14px 8px;
+    margin-bottom: 16px;
+    padding: 14px 52px 16px 14px;
     border-radius: 10px;
+  }
+
+  /* Étiquette sur deux lignes (« LOAD (KG) ») : le champ reste aligné avec ses voisins */
+  .exercise-table td {
+    justify-content: flex-end;
+  }
+
+  .exercise-table td[data-label]::before {
+    margin-bottom: 4px;
+    font-size: 0.7rem;
+    line-height: 1.2;
   }
 
   .exercise-table .col-name input {
