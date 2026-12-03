@@ -5,11 +5,6 @@
 **Ton planning d'entraînement, façon fiche de personnage.**
 *Your training planner, character-sheet style.*
 
-![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)
-![Vite](https://img.shields.io/badge/Vite-8-646CFF?logo=vite&logoColor=white)
-![PWA](https://img.shields.io/badge/PWA-installable-5A0FC8?logo=pwa&logoColor=white)
-![Status](https://img.shields.io/badge/status-V2-3fae5a)
-
 🇫🇷 [Français](#-français) · 🇬🇧 [English](#-english)
 
 </div>
@@ -20,48 +15,45 @@
 
 ### ✨ C'est quoi ?
 
-Dashboard Training est une application web **installable sur téléphone** (PWA) pour planifier et suivre ses entraînements de force (streetlifting, powerlifting, bodybuilding). Elle réunit :
+Dashboard Training est une application web **installable sur téléphone** pour planifier et suivre ses entraînements de force (streetlifting, powerlifting, bodybuilding). Elle réunit :
 
-- 🪪 une **carte de profil** inspirée des fiches de personnage (photo, badge de discipline, infos, records)
+- 🪪 une **licence de Hunter** : ta carte de profil (photo, badge de discipline, rang, infos, records)
 - 📅 un **tableau de séances** éditable, semaine par semaine
-- 📊 des **stats inspirées du Nen** de *Hunter × Hunter* (type d'aura, Ten, Zetsu, Ren, Hatsu), construites sur tes records personnels (PR) et tes séances
+- 📊 des **stats inspirées du Nen** de *Hunter × Hunter* (type d'aura, Ten, Zetsu, Ren, Hatsu), calculées à partir de tes records personnels (PR) et de tes séances
 
-> 🚧 **Projet en cours (version 2 : React + PWA).** C'est un projet d'apprentissage, et il fait partie de mon portfolio. La version 1 (HTML, CSS et JavaScript sans framework) reste disponible dans l'historique Git.
-
-<!-- Ajoute une capture d'écran ici quand tu en as une :
-![Aperçu du dashboard](assets/screenshot.png) -->
+Le style s'inspire des pages de manga : encre noire sur papier, cadres de cases, trames de points. Un **mode sombre** est disponible.
 
 ### 🎯 Fonctionnalités
 
-| | Fonctionnalité | Statut |
-|---|---|---|
-| 🪪 | Carte de profil (photo, badge, infos, PR) | ✅ Fait |
-| 🪟 | Modale « Edit profile » accessible (focus, Échap, clic sur le fond) | ✅ Fait |
-| 🖼️ | Choix de la photo avec aperçu en direct | ✅ Fait |
-| 🔓 | Ouverture et fermeture de la modale | ✅ Fait |
-| 💾 | Sauvegarde du profil et de la photo (`localStorage`) | ✅ Fait |
-| 🏷️ | Records et objectifs selon la discipline | ✅ Fait |
-| 📅 | Tableau de séances éditable (7 jours par semaine) | ✅ Fait |
-| ➕ | Ajout / suppression d'exercices | ✅ Fait |
-| 🗓️ | Semaines 1 à X : navigation, ajout, copie, suppression | ✅ Fait |
-| ✅ | Case « Done » : un jour terminé est caché et résumé | ✅ Fait |
-| 📆 | Onglets des jours : afficher un seul jour ou toute la semaine | ✅ Fait |
-| 🔄 | Synchronisation d'un programme depuis Google Sheets | ✅ Fait |
-| 📊 | Jauges des mouvements principaux (PR ÷ objectif) | ✅ Fait |
-| 🧬 | Stats Nen : type d'aura (hexagone), Ten, Zetsu, Ren, Hatsu | ✅ Fait |
-| 📱 | Responsive (téléphone, tablette, ordinateur) | ✅ Fait |
-| 📲 | Installable comme une app (PWA), fonctionne hors ligne | ✅ Fait |
+| | Fonctionnalité |
+|---|---|
+| 🪪 | Carte de profil : photo, badge de discipline, infos, records |
+| 🏅 | Rang de Hunter (E à S) affiché sous la photo, d'après tes stats |
+| 🖼️ | Photo depuis la galerie ou l'appareil photo, avec aperçu |
+| 🏷️ | Records et objectifs selon la discipline |
+| 📅 | Tableau de séances éditable (7 jours par semaine) |
+| 🗓️ | Semaines 1 à X : navigation, ajout, copie, suppression |
+| ✅ | Case « Done » : un jour terminé est caché et résumé |
+| 📆 | Onglets des jours : un seul jour ou toute la semaine |
+| 🔄 | Import d'un programme depuis Google Sheets |
+| 📊 | Jauges des mouvements principaux (PR ÷ objectif) |
+| 🧬 | Stats Nen : type d'aura (hexagone), Ten, Zetsu, Ren, Hatsu, avec une fenêtre qui explique le calcul |
+| 🌙 | Mode clair (papier) ou mode sombre, mémorisé sur l'appareil |
+| 📱 | Adapté au téléphone, à la tablette et à l'ordinateur |
+| 📲 | Installable comme une app, fonctionne hors ligne |
 
 ### 🕹️ Utilisation
 
 1. Clique sur **Edit profile** pour renseigner ton nom, ta discipline, ta photo, tes PR et tes objectifs.
 2. Dans **Training sessions**, ajoute des exercices à chaque jour (séries, répétitions, charge, RPE, commentaire). Tout est enregistré automatiquement.
 3. Ajoute des semaines avec **+ Add a week**, ou recopie la semaine précédente avec **Copy previous week**.
-4. Les **jauges** se mettent à jour toutes seules.
+4. Les **jauges**, les **stats Nen** et ton **rang** se mettent à jour tout seuls.
 5. Coche **Done** quand une séance est finie : le jour est caché de la semaine (le lien **Show them** le réaffiche, sous forme de résumé). La case reste cochée après un import Google Sheets, et **Copy previous week** repart de cases décochées.
 6. Les **onglets des jours** (`Week`, `Mon`, `Tue`…) affichent un seul jour ou toute la semaine. ✓ = terminé, • = séance à faire. Sur téléphone, l'app ouvre directement la prochaine séance à faire, et passe à la suivante dès que tu coches **Done**.
+7. L'interrupteur **Dark mode**, en haut de la page, passe du mode clair au mode sombre. Ton choix est gardé pour les prochaines visites.
+8. En bas des stats, le bouton **How is the Nen calculated?** explique comment chaque stat est calculée.
 
-### 🔄 Synchroniser un programme Google Sheets
+### 🔄 Importer un programme Google Sheets
 
 1. Écris ton programme dans Google Sheets. Deux formats sont reconnus.
 
@@ -79,9 +71,9 @@ Dashboard Training est une application web **installable sur téléphone** (PWA)
 
    | | | | | | | | | |
    |---|---|---|---|---|---|---|---|---|
-   | **Lundi — Upper tirage** | | | | | | | | |
+   | **Lundi — Haut du corps** | | | | | | | | |
    | Exercice | Series | Repetitions | Charge | RPE | Repos | Reel | Reps min | Variante |
-   | ★ Traction lestee | 4 | 6 | 30 kg | 6-7 | 3 min | 30 kg | 5 | Dead-stop |
+   | Développé couché | 4 | 8 | 60 kg | 7 | 2 min | 60 kg | 6 | Prise large |
 
    - Une ligne qui commence par un jour (`Lundi — …`) ouvre la séance de ce jour, et le texte après le tiret devient le nom de la séance.
    - La ligne `Exercice, Series, Repetitions…` donne l'ordre des colonnes.
@@ -91,11 +83,11 @@ Dashboard Training est une application web **installable sur téléphone** (PWA)
 3. Dans le dashboard, clique sur le bouton vert **Import from Google Sheets** (au-dessus du tableau de séances), colle le lien et clique sur **Import**. En format A, l'onglet affiché dans le lien (`#gid=…`) est celui qui est lu. En format B, tous les onglets de semaine sont lus.
 4. Ensuite, un seul clic sur **Import from Google Sheets** suffit pour recharger le programme. **Change sheet** permet de changer de tableur, et **Import automatically when the page opens** importe le programme à chaque ouverture.
 
-> ⚠️ Les semaines présentes dans le tableur **remplacent** les mêmes semaines du dashboard (une confirmation est demandée lors d'une synchro manuelle). Les autres semaines ne sont pas modifiées. La synchronisation est **en lecture seule** : le dashboard ne modifie jamais le tableur.
+> ⚠️ Les semaines présentes dans le tableur **remplacent** les mêmes semaines du dashboard (une confirmation est demandée lors d'un import manuel). Les autres semaines ne sont pas modifiées. L'import est **en lecture seule** : le dashboard ne modifie jamais le tableur.
 
 ### 📐 Calcul des stats (système Nen)
 
-Les stats s'inspirent du **Nen** de *Hunter × Hunter* (voir la page [Nen du Wiki Hunter x Hunter](https://hunterxhunter.fandom.com/fr/wiki/Nen)). Elles sont calculées sur la **semaine affichée**. Seules les **jauges des mouvements principaux** (PR ÷ objectif, plafonné à 100 %) restent inchangées : elles servent de base au reste.
+Les stats s'inspirent du **Nen** de *Hunter × Hunter* (voir la page [Nen du Wiki Hunter x Hunter](https://hunterxhunter.fandom.com/fr/wiki/Nen)). Elles sont calculées sur la **semaine affichée**. Seules les **jauges des mouvements principaux** (PR ÷ objectif, plafonné à 100 %) ne dépendent pas de la semaine : elles servent de base au reste.
 
 **Type d'aura (hexagone).** Chaque type correspond à une qualité de ton entraînement. Ton type est ton meilleur score, comme le test du verre d'eau.
 
@@ -119,7 +111,7 @@ Comme sur l'hexagone du Nen, ton **efficacité** est de 100 % dans ton type, 80 
 | Ren | libérer plus d'aura, intensité | Charge la plus lourde de la semaine sur chaque mouvement principal ÷ ton PR |
 | Hatsu | capacité personnelle | Ta meilleure jauge de mouvement (ton mouvement signature) |
 
-**Niveau d'aura** = moyenne des quatre principes. Les objectifs de séances et de distance se règlent dans **Edit profile**.
+**Niveau d'aura** = moyenne des quatre principes. Il donne ton **rang de Hunter**, affiché sous ta photo et dans les stats. Les objectifs de séances et de distance se règlent dans **Edit profile**.
 
 Rangs : **E** < 20 % ≤ **D** < 40 % ≤ **C** < 60 % ≤ **B** < 75 % ≤ **A** < 90 % ≤ **S**.
 
@@ -129,88 +121,23 @@ Rangs : **E** < 20 % ≤ **D** < 40 % ≤ **C** < 60 % ≤ **B** < 75 % ≤ **A*
 | Powerlifting | Squat, Bench press, Deadlift | 250, 180, 300 kg |
 | Bodybuilding | Bench press, Squat, Deadlift, Overhead press | 140, 180, 220, 90 kg |
 
-Les objectifs sont modifiables dans la modale.
-
-### 🛠️ Technologies
-
-- **React 19** : composants, `useState`, `useMemo`, `useEffect`, hook maison `useLocalStorage`
-- **Vite** : serveur de développement et build
-- **PWA** (`vite-plugin-pwa`) : manifeste, icônes, service worker (l'app s'ouvre hors ligne et se met à jour toute seule)
-- **CSS** : Flexbox, Grid, variables, media queries (mobile first), zones sûres des téléphones (`safe-area-inset`)
-- **Accessibilité** : `role="dialog"`, `aria-modal`, focus piégé dans la modale, `role="progressbar"` sur les jauges
-- **GitHub Actions** : déploiement automatique sur GitHub Pages
-
-### 🚀 Lancer le projet
-
-Il faut [Node.js](https://nodejs.org/) (version 20 ou plus).
-
-```bash
-git clone https://github.com/Moldu77/Dashboard-Training.git
-cd Dashboard-Training
-npm install      # installe les dépendances
-npm run dev      # lance l'app sur http://localhost:5173
-```
-
-| Commande | Rôle |
-|---|---|
-| `npm run dev` | Serveur de développement (rechargement à chaque modification) |
-| `npm run build` | Version finale dans le dossier `dist/` |
-| `npm run preview` | Teste la version finale (avec le service worker) |
-| `npm run icons` | Régénère les icônes de l'app à partir de `public/icon.svg` |
+Les objectifs sont modifiables dans **Edit profile**.
 
 ### 📲 Installer l'app sur son téléphone
 
-L'app doit d'abord être en ligne (voir la section suivante). Ouvre son adresse sur ton téléphone, puis :
+Ouvre le site sur ton téléphone, puis :
 
 - **Android (Chrome)** : bouton **Install app** dans l'en-tête, ou menu ⋮ → *Installer l'application*.
 - **iPhone (Safari)** : bouton *Partager* → *Sur l'écran d'accueil*.
 
 L'app s'ouvre alors en plein écran, comme une app classique, même sans réseau. Seul l'import Google Sheets a besoin d'Internet.
 
-### 🌐 Mettre l'app en ligne (GitHub Pages)
+### ⚠️ Bon à savoir
 
-1. Sur GitHub : *Settings → Pages → Source* : choisis **GitHub Actions** (à faire une seule fois).
-2. Chaque `git push` sur la branche `main` lance le workflow [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml), qui construit l'app et la publie.
-3. L'app est ensuite disponible sur `https://<ton-pseudo>.github.io/Dashboard-Training/`.
-
-### 📁 Structure
-
-```
-Dashboard-Training/
-├── index.html                 # point d'entrée de Vite
-├── vite.config.js             # config Vite + PWA (manifeste, cache)
-├── pwa-assets.config.js       # génération des icônes
-├── package.json
-├── public/                    # fichiers copiés tels quels
-│   ├── icon.svg               # icône source de l'app
-│   ├── pwa-*.png, favicon.ico # icônes générées
-│   ├── template-program.csv   # modèle de programme pour Google Sheets
-│   └── icons/                 # badges des disciplines (SVG)
-├── src/
-│   ├── main.jsx               # démarrage de React + service worker
-│   ├── App.jsx                # page principale
-│   ├── config.js              # disciplines, types Nen, colonnes reconnues…
-│   ├── styles.css
-│   ├── components/            # ProfileCard, ProfileModal, SessionsPanel, SheetsBar, GaugesPanel, NenHexagon…
-│   ├── hooks/useLocalStorage.js
-│   └── utils/                 # calculs : nen.js, planning.js, sheets.js, format.js, photo.js
-├── .github/workflows/deploy.yml
-├── projet-dashboard-entrainement.md   # dossier de briefing
-└── README.md
-```
-
-### ⚠️ Limites connues
-
-- Les données restent dans **ce navigateur, sur cet appareil** (`localStorage`, pas de backend) : le téléphone et l'ordinateur ne partagent pas leurs données. La synchro Google Sheets permet de retrouver le même programme partout.
-- La photo est recadrée en carré et réduite à 1080 px (environ 150 à 400 Ko) pour tenir dans le `localStorage` tout en restant nette sur téléphone.
-- La synchronisation Google Sheets va dans un seul sens (tableur → dashboard) et demande un tableur **partagé par lien** : toute personne qui a le lien peut le lire.
-
-### 🔭 Pour plus tard
-
-- Stats quotidiennes (pas, fréquence cardiaque, calories) via des API santé
-- Icônes déblocables grâce à des défis
-- Backend Node.js/Express + base de données pour synchroniser plusieurs appareils
-- Synchronisation dans les deux sens avec Google Sheets (API Google + connexion OAuth)
+- Tes données restent **dans ce navigateur, sur cet appareil** : rien n'est envoyé sur un serveur. Le téléphone et l'ordinateur ne partagent donc pas leurs données ; l'import Google Sheets permet de retrouver le même programme partout.
+- Sur iPhone, Safari peut effacer les données d'un site **non installé** après 7 jours sans visite : installe l'app pour les garder.
+- La photo est recadrée en carré et réduite à 1080 px, pour rester nette sur téléphone sans prendre trop de place.
+- L'import Google Sheets va dans un seul sens (tableur → dashboard) et demande un tableur **partagé par lien** : toute personne qui a le lien peut le lire.
 
 ---
 
@@ -218,44 +145,45 @@ Dashboard-Training/
 
 ### ✨ What is it?
 
-Dashboard Training is a web app, **installable on your phone** (PWA), to plan and track strength training (streetlifting, powerlifting, bodybuilding). It brings together:
+Dashboard Training is a web app, **installable on your phone**, to plan and track strength training (streetlifting, powerlifting, bodybuilding). It brings together:
 
-- 🪪 a **profile card** inspired by character sheets (photo, discipline badge, info, records)
+- 🪪 a **Hunter license**: your profile card (photo, discipline badge, rank, info, records)
 - 📅 an editable **session table**, week by week
 - 📊 **Nen-inspired stats** from *Hunter × Hunter* (aura type, Ten, Zetsu, Ren, Hatsu), built on your personal records (PRs) and sessions
 
-> 🚧 **Work in progress (version 2: React + PWA).** This is a learning project and part of my portfolio. Version 1 (vanilla HTML, CSS and JavaScript) is still in the Git history.
+The look is inspired by manga pages: black ink on paper, panel frames, screentone dots. A **dark mode** is available.
 
 ### 🎯 Features
 
-| | Feature | Status |
-|---|---|---|
-| 🪪 | Profile card (photo, badge, info, PRs) | ✅ Done |
-| 🪟 | Accessible "Edit profile" modal (focus trap, Escape, backdrop click) | ✅ Done |
-| 🖼️ | Photo picker with live preview | ✅ Done |
-| 💾 | Profile and photo saved in `localStorage` | ✅ Done |
-| 🏷️ | Records and goals per discipline | ✅ Done |
-| 📅 | Editable session table (7 days per week) | ✅ Done |
-| 🗓️ | Weeks 1 to X: navigate, add, copy, delete | ✅ Done |
-| ✅ | "Done" checkbox: a finished day is hidden and summarized | ✅ Done |
-| 📆 | Day tabs: show a single day or the whole week (phone opens on the next session) | ✅ Done |
-| 🔄 | Sync a training program from Google Sheets | ✅ Done |
-| 📊 | Main-lift gauges (PR ÷ goal) | ✅ Done |
-| 🧬 | Nen stats: aura type (hexagon), Ten, Zetsu, Ren, Hatsu | ✅ Done |
-| 📱 | Responsive (phone, tablet, desktop) | ✅ Done |
-| 📲 | Installable app (PWA), works offline | ✅ Done |
+| | Feature |
+|---|---|
+| 🪪 | Profile card: photo, discipline badge, info, PRs |
+| 🏅 | Hunter rank (E to S) under the photo, based on your stats |
+| 🖼️ | Photo from the gallery or the camera, with preview |
+| 🏷️ | Records and goals per discipline |
+| 📅 | Editable session table (7 days per week) |
+| 🗓️ | Weeks 1 to X: navigate, add, copy, delete |
+| ✅ | "Done" checkbox: a finished day is hidden and summarized |
+| 📆 | Day tabs: a single day or the whole week (phone opens on the next session) |
+| 🔄 | Import a training program from Google Sheets |
+| 📊 | Main-lift gauges (PR ÷ goal) |
+| 🧬 | Nen stats: aura type (hexagon), Ten, Zetsu, Ren, Hatsu, with a window explaining the calculation |
+| 🌙 | Light (paper) or dark mode, remembered on the device |
+| 📱 | Works on phone, tablet and desktop |
+| 📲 | Installable app, works offline |
 
-### 📐 How the Nen stats work
+### 🕹️ How to use it
 
-Stats follow the **Nen** system of *Hunter × Hunter* and are computed on the displayed week. Main-lift gauges (PR ÷ goal) stay as they are and feed the rest.
+1. Click **Edit profile** to fill in your name, discipline, photo, PRs and goals.
+2. In **Training sessions**, add exercises to each day (sets, reps, load, RPE, comment). Everything is saved automatically.
+3. Add weeks with **+ Add a week**, or copy the previous one with **Copy previous week**.
+4. **Gauges**, **Nen stats** and your **rank** update on their own.
+5. Tick **Done** when a session is finished: the day is hidden from the week view (**Show them** brings it back as a summary).
+6. **Day tabs** (`Week`, `Mon`, `Tue`…) show a single day or the whole week. ✓ = done, • = session to do.
+7. The **Dark mode** switch at the top of the page toggles light and dark mode. Your choice is kept for next time.
+8. At the bottom of the stats, **How is the Nen calculated?** explains each stat.
 
-- **Aura type**: Enhancement (main-lift average), Transmutation (exercise variety), Conjuration (fully planned exercises), Manipulation (sets at RPE 6–8), Emission (running distance ÷ goal), Specialization (lowest of the five others, your type only if all reach 80%). Your type is your best score. Efficiency follows the hexagon: 100% / 80% / 60% / 40%, and 0% for Specialization unless it is your type.
-- **Four principles**: Ten (sessions ÷ goal), Zetsu (rest days + light sessions, 2 = 100%), Ren (heaviest weekly load on each main lift ÷ PR), Hatsu (best main-lift gauge).
-- **Aura level**: average of the four principles.
-
-Ranks go from **E** to **S** (20 / 40 / 60 / 75 / 90 % thresholds).
-
-### 🔄 Google Sheets sync
+### 🔄 Google Sheets import
 
 1. Create a Google Sheet from [`public/template-program.csv`](public/template-program.csv) (*File → Import*). Columns: `Week`, `Day`, `Session`, `Exercise`, `Sets`, `Reps`, `Load`, `RPE`, `Comment` (French headers work too).
 2. Share it with *Anyone with the link → Viewer*.
@@ -263,40 +191,25 @@ Ranks go from **E** to **S** (20 / 40 / 60 / 75 / 90 % thresholds).
 
 Two layouts are supported: one table with `Week` and `Day` columns, or one tab per week (`S1`, `S2`…) where a row like `Lundi — Push` starts each day, followed by an `Exercice, Series, Repetitions…` header row.
 
-Weeks found in the sheet replace the same weeks in the dashboard; other weeks are kept. The sync is read-only: the dashboard never writes to the sheet.
+Weeks found in the sheet replace the same weeks in the dashboard; other weeks are kept. The import is read-only: the dashboard never writes to the sheet.
 
-### 🛠️ Tech stack
+### 📐 How the Nen stats work
 
-**React 19** + **Vite**, made installable with `vite-plugin-pwa` (manifest, icons, offline service worker). Data is stored in `localStorage`. Deployed to GitHub Pages with GitHub Actions.
+Stats follow the **Nen** system of *Hunter × Hunter* and are computed on the displayed week. Main-lift gauges (PR ÷ goal) don't depend on the week and feed the rest.
 
-### 🚀 Getting started
+- **Aura type**: Enhancement (main-lift average), Transmutation (exercise variety), Conjuration (fully planned exercises), Manipulation (sets at RPE 6–8), Emission (running distance ÷ goal), Specialization (lowest of the five others, your type only if all reach 80%). Your type is your best score. Efficiency follows the hexagon: 100% / 80% / 60% / 40%, and 0% for Specialization unless it is your type.
+- **Four principles**: Ten (sessions ÷ goal), Zetsu (rest days + light sessions, 2 = 100%), Ren (heaviest weekly load on each main lift ÷ PR), Hatsu (best main-lift gauge).
+- **Aura level**: average of the four principles. It gives your **Hunter rank**, shown under your photo and in the stats.
 
-Requires [Node.js](https://nodejs.org/) 20+.
-
-```bash
-npm install
-npm run dev       # http://localhost:5173
-npm run build     # production build in dist/
-npm run preview   # test the production build
-npm run icons     # regenerate app icons from public/icon.svg
-```
+Ranks go from **E** to **S**: E < 20% ≤ D < 40% ≤ C < 60% ≤ B < 75% ≤ A < 90% ≤ S.
 
 ### 📲 Install on your phone
 
-Open the deployed app on your phone. **Android (Chrome)**: tap **Install app** in the header (or ⋮ → *Install app*). **iPhone (Safari)**: *Share* → *Add to Home Screen*. The app then opens full screen and works offline; only the Google Sheets import needs a connection.
+Open the site on your phone. **Android (Chrome)**: tap **Install app** in the header (or ⋮ → *Install app*). **iPhone (Safari)**: *Share* → *Add to Home Screen*. The app then opens full screen and works offline; only the Google Sheets import needs a connection.
 
-### 🌐 Deploy (GitHub Pages)
+### ⚠️ Good to know
 
-In the repository, set *Settings → Pages → Source* to **GitHub Actions** once. Every push to `main` then builds and publishes the app to `https://<username>.github.io/Dashboard-Training/`.
-
-### ⚠️ Known limitations
-
-- Data stays in **this browser on this device** (no backend yet); phone and computer don't share data.
-- The photo is cropped to a square and resized to 1080 px (about 150–400 KB): sharp on phones, small enough for `localStorage`.
-- Google Sheets sync is one-way and requires a sheet shared by link.
-
-### 🔭 Roadmap
-
-- Daily health stats from external APIs
-- Unlockable badges through challenges
-- Node.js/Express backend + database for multi-device sync
+- Your data stays **in this browser, on this device**: nothing is sent to a server. Phone and computer don't share data; the Google Sheets import lets you get the same program everywhere.
+- On iPhone, Safari may erase data from a site that is **not installed** after 7 days without a visit: install the app to keep it.
+- The photo is cropped to a square and resized to 1080 px: sharp on phones without taking too much space.
+- Google Sheets import is one-way and requires a sheet shared by link: anyone with the link can read it.
