@@ -90,8 +90,15 @@ function ProfileForm({ profile, onSave }) {
       setError(message);
       return;
     }
+    // "17,5" est enregistré "17.5" : même écriture partout (carte, jauges)
+    const withDot = (values) =>
+      Object.fromEntries(
+        Object.entries(values).map(([id, value]) => [id, String(value ?? "").trim().replace(",", ".")])
+      );
     onSave({
       ...draft,
+      records: withDot(draft.records),
+      goals: withDot(draft.goals),
       lastname: draft.lastname.trim(),
       firstname: draft.firstname.trim(),
       sessionsGoal: toNumber(draft.sessionsGoal) || 5,
