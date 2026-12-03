@@ -59,7 +59,11 @@ Le style s'inspire des pages de manga : encre noire sur papier, cadres de cases,
 
 1. Écris ton programme dans Google Sheets. Deux formats sont reconnus.
 
-   **Format A : un seul tableau.** Importe le modèle [`public/template-program.csv`](public/template-program.csv) (*Fichier → Importer*), ou recopie sa première ligne :
+   **Format A : un seul tableau.** Dans la fenêtre d'import du dashboard :
+   - **Copy template** copie le modèle : colle-le dans la case A1 d'un nouveau Google Sheet, chaque valeur se range dans sa colonne. C'est le plus simple sur téléphone.
+   - **Download template** télécharge le fichier [`template-program.csv`](public/template-program.csv), à importer dans Google Sheets (*Fichier → Importer*).
+
+   Tu peux aussi recopier sa première ligne :
 
    | Week | Day | Session | Exercise | Sets | Reps | Load | RPE | Comment |
    |---|---|---|---|---|---|---|---|---|
@@ -189,7 +193,7 @@ The look is inspired by manga pages: black ink on paper, panel frames, screenton
 
 ### 🔄 Google Sheets import
 
-1. Create a Google Sheet from [`public/template-program.csv`](public/template-program.csv) (*File → Import*). Columns: `Week`, `Day`, `Session`, `Exercise`, `Sets`, `Reps`, `Load`, `RPE`, `Comment` (French headers work too).
+1. Create a Google Sheet from the template: in the dashboard's import window, **Copy template** and paste it in cell A1 of a new sheet (easiest on a phone), or **Download template** and use *File → Import*. Columns: `Week`, `Day`, `Session`, `Exercise`, `Sets`, `Reps`, `Load`, `RPE`, `Comment` (French headers work too).
 2. Share it with *Anyone with the link → Viewer*.
 3. In the dashboard, click the green **Import from Google Sheets** button (above the session table), paste the link and click **Import**. Next time, one click on the button re-imports the program; **Change sheet** lets you pick another sheet.
 

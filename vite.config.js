@@ -35,6 +35,9 @@ export default defineConfig({
         // Les fichiers de l'app sont gardés en cache : elle s'ouvre même sans réseau.
         // Les appels à Google Sheets, eux, passent toujours par le réseau.
         globPatterns: ["**/*.{js,css,html,svg,png,ico,csv}"],
+        // Sans ça, ouvrir le modèle .csv sur téléphone (où le téléchargement est souvent
+        // remplacé par une ouverture de page) renvoyait la page d'accueil de l'app.
+        navigateFallbackDenylist: [/\.csv$/],
       },
     }),
   ],

@@ -3,7 +3,7 @@ import Modal from "./Modal.jsx";
 import { STORAGE_KEYS, TEMPLATE_URL } from "../config.js";
 import { formatWeekList, plural } from "../utils/format.js";
 import { mergeWeeks, weekHasData } from "../utils/planning.js";
-import { parseSheetLink, readProgram } from "../utils/sheets.js";
+import { csvToTabs, parseSheetLink, readProgram } from "../utils/sheets.js";
 import { useLocalStorage } from "../hooks/useLocalStorage.js";
 
 const EMPTY_SETTINGS = { url: "", syncOnLoad: false, lastSync: "" };
@@ -172,6 +172,53 @@ export default function SheetsBar({ planning, setPlanning }) {
   );
 }
 
+// Modèle de programme : à télécharger (fichier .csv) ou à copier.
+// Sur téléphone, « Copy » est le plus simple : on colle dans la case A1 d'un nouveau
+// Google Sheet, et chaque valeur va dans sa colonne.
+function TemplateActions() {
+  const [templateText, setTemplateText] = useState("");
+  const [copyStatus, setCopyStatus] = useState("");
+
+  // Le modèle est chargé dès l'ouverture : au clic, la copie doit être immédiate
+  // (Safari refuse de copier si on attend un téléchargement après le clic)
+  useEffect(() => {
+    fetch(TEMPLATE_URL)
+      .then((response) => response.text())
+      .then((text) => setTemplateText(csvToTabs(text)))
+      .catch(() => setTemplateText(""));
+  }, []);
+
+  async function copyTemplate() {
+    try {
+      await navigator.clipboard.writeText(templateText);
+      setCopyStatus("Copied! In a new Google Sheet, paste it in cell A1.");
+    } catch {
+      setCopyStatus("Copy failed: use Download instead.");
+    }
+  }
+
+  return (
+    <span className="template-actions">
+      <span className="template-buttons">
+        <a className="btn-secondary btn-small" href={TEMPLATE_URL} download="template-program.csv">
+          Download template
+        </a>
+        <button
+          type="button"
+          className="btn-secondary btn-small"
+          disabled={!templateText}
+          onClick={copyTemplate}
+        >
+          Copy template
+        </button>
+      </span>
+      <span className="template-status" role="status">
+        {copyStatus}
+      </span>
+    </span>
+  );
+}
+
 function SyncForm({ settings, loading, error, onSubmit, onToggleAuto, onForget }) {
   const [url, setUrl] = useState(settings.url);
 
@@ -187,11 +234,9 @@ function SyncForm({ settings, loading, error, onSubmit, onToggleAuto, onForget }
       <ol className="sync-steps">
         <li>
           Write your program in Google Sheets: one table with the columns{" "}
-          <strong>Week, Day, Session, Exercise, Sets, Reps, Load, RPE, Comment</strong> (
-          <a href={TEMPLATE_URL} download>
-            download the template
-          </a>
-          ), or one tab per week named <strong>S1, S2…</strong>
+          <strong>Week, Day, Session, Exercise, Sets, Reps, Load, RPE, Comment</strong>, or one
+          tab per week named <strong>S1, S2…</strong>
+          <TemplateActions />
         </li>
         <li>
           In Google Sheets: <strong>Share</strong> &rarr; <strong>Anyone with the link</strong>{" "}

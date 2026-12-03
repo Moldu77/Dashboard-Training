@@ -1,7 +1,7 @@
 import { useState } from "react";
 import Modal from "./Modal.jsx";
 import { DISCIPLINES } from "../config.js";
-import { toNumber } from "../utils/format.js";
+import { isDecimal, toNumber } from "../utils/format.js";
 import { resizePicture } from "../utils/photo.js";
 
 // Formulaire « Edit profile ». Le brouillon (draft) n'est enregistré qu'au clic sur Save.
@@ -72,7 +72,12 @@ function ProfileForm({ profile, onSave }) {
     if (numbers.some((value) => value !== "" && Number(value) < 0)) {
       return "Age, height, weight and goals cannot be negative.";
     }
-    if (Object.values(draft.goals).some((goal) => goal !== "" && Number(goal) <= 0)) {
+    // PR et objectifs : un nombre, avec un point ou une virgule (37.5 ou 37,5)
+    const recordValues = [...Object.values(draft.records), ...Object.values(draft.goals)];
+    if (recordValues.some((value) => String(value ?? "").trim() !== "" && !isDecimal(value))) {
+      return "PRs and goals must be numbers (for example 37.5 or 37,5).";
+    }
+    if (Object.values(draft.goals).some((goal) => String(goal ?? "").trim() !== "" && toNumber(goal) <= 0)) {
       return "Goals must be greater than 0.";
     }
     return "";
@@ -201,10 +206,12 @@ function ProfileForm({ profile, onSave }) {
               <label htmlFor={"pr-" + movement.id} className="record-label">
                 PR
               </label>
+              {/* Champ texte + clavier numérique : accepte la virgule (37,5), ce que
+                  refuse un champ "number" dans une page en anglais */}
               <input
-                type="number"
+                type="text"
+                inputMode="decimal"
                 id={"pr-" + movement.id}
-                step="0.5"
                 aria-label={movement.label + " PR"}
                 value={draft.records[movement.id] ?? ""}
                 onChange={(event) => updateMovement("records", movement.id, event.target.value)}
@@ -215,10 +222,9 @@ function ProfileForm({ profile, onSave }) {
                 Goal
               </label>
               <input
-                type="number"
+                type="text"
+                inputMode="decimal"
                 id={"goal-" + movement.id}
-                step="0.5"
-                min="1"
                 placeholder={movement.goal}
                 aria-label={movement.label + " Goal"}
                 value={draft.goals[movement.id] ?? ""}

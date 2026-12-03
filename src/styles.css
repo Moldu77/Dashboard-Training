@@ -839,6 +839,41 @@ button:focus-visible,
   color: var(--gold);
 }
 
+/* Boutons « Download template » / « Copy template » sous la 1re étape */
+.template-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.template-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* Le lien de téléchargement a l'apparence d'un bouton */
+.sync-form a.btn-secondary {
+  display: inline-block;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.sync-form a.btn-secondary:hover {
+  color: var(--on-ink);
+}
+
+.template-status {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.template-status:empty {
+  display: none;
+}
+
 .sync-form > label {
   margin: 12px 0 4px;
   font-size: 0.85rem;

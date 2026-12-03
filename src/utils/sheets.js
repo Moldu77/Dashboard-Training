@@ -73,6 +73,14 @@ function weekNumberFromTabName(name) {
   return number >= 1 && number <= 52 ? number : 0;
 }
 
+// Transforme un CSV en texte séparé par des tabulations : collé dans Google Sheets
+// (ordinateur ou téléphone), il se range tout seul dans les bonnes colonnes.
+export function csvToTabs(text) {
+  return parseCsv(text)
+    .map((row) => row.join("\t"))
+    .join("\n");
+}
+
 // Découpe un texte CSV en lignes, chaque ligne étant un tableau de cases.
 // Gère les guillemets : "Squat, pause" reste une seule case.
 export function parseCsv(text) {

@@ -143,7 +143,7 @@ export default function DaySection({
                         type={field.type}
                         min={field.min}
                         step={field.step}
-                        inputMode={field.type === "number" ? "decimal" : undefined}
+                        inputMode={field.inputMode ?? (field.type === "number" ? "decimal" : undefined)}
                         placeholder={field.placeholder}
                         autoFocus={field.key === "name" && rowIndex === focusRow}
                         aria-label={field.label + ", exercise " + (rowIndex + 1) + ", " + dayName}

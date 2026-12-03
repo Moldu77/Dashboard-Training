@@ -2,10 +2,16 @@
 
 import { DISCIPLINES } from "../config.js";
 
-// Transforme une saisie en nombre (une case vide donne 0)
+// Transforme une saisie en nombre (une case vide donne 0).
+// La virgule française est acceptée : "37,5" -> 37.5
 export function toNumber(value) {
-  const number = parseFloat(value);
+  const number = parseFloat(String(value ?? "").replace(",", "."));
   return isNaN(number) ? 0 : number;
+}
+
+// Vrai si la saisie est un nombre : "40", "+10", "-5", "37.5" ou "37,5"
+export function isDecimal(value) {
+  return /^[+-]?\d+([.,]\d+)?$/.test(String(value ?? "").trim());
 }
 
 // 1 session, 2 sessions
@@ -44,7 +50,7 @@ export function getDiscipline(profile) {
 
 // Objectif d'un mouvement : celui du profil, sinon celui par défaut
 export function getGoal(profile, movement) {
-  const customGoal = Number(profile.goals[movement.id]);
+  const customGoal = toNumber(profile.goals[movement.id]);
   return customGoal > 0 ? customGoal : movement.goal;
 }
 
@@ -53,8 +59,10 @@ export function formatRecord(movement, value) {
   if (value === "" || value === undefined || value === null) {
     return "—";
   }
-  const sign = movement.weighted && Number(value) >= 0 ? "+" : "";
-  return sign + value + " kg";
+  // Le "+" seulement s'il n'est pas déjà écrit (« +10 » ne doit pas donner « ++10 »)
+  const text = String(value).trim();
+  const sign = movement.weighted && toNumber(text) >= 0 && !text.startsWith("+") ? "+" : "";
+  return sign + text + " kg";
 }
 
 // [1, 2, 3, 5] -> "1–3, 5" : plus lisible dans les messages

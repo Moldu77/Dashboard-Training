@@ -54,7 +54,9 @@ export const EXERCISE_FIELDS = [
   { key: "name", label: "Exercise", type: "text", placeholder: "Pull-up" },
   { key: "sets", label: "Sets", type: "number", min: 0, step: 1 },
   { key: "reps", label: "Reps", type: "text", placeholder: "8-10" },
-  { key: "load", label: "Load (kg)", type: "number", step: 0.5 },
+  // Champ texte (et non "number") : un champ "number" refuse la virgule dans une page
+  // en anglais, donc "37,5" était effacé. inputMode garde le clavier numérique sur téléphone.
+  { key: "load", label: "Load (kg)", type: "text", inputMode: "decimal" },
   { key: "rpe", label: "RPE", type: "text", placeholder: "7" },
   { key: "comment", label: "Comment", type: "text", placeholder: "Notes…" },
 ];
