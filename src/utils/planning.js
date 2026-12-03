@@ -3,17 +3,18 @@
 import { DAYS } from "../config.js";
 import { toNumber } from "./format.js";
 
-// Profil de démonstration, utilisé au tout premier chargement
+// Profil de démonstration (fictif), utilisé au tout premier chargement.
+// Toute personne qui ouvre le lien le voit : aucune vraie donnée personnelle ici.
 export function createDefaultProfile() {
   return {
-    lastname: "Duculty",
-    firstname: "Maxym",
-    age: 26,
-    height: 178,
-    weight: 78,
+    lastname: "Hunter",
+    firstname: "Gon",
+    age: 22,
+    height: 175,
+    weight: 75,
     discipline: "streetlifting",
     photo: "",
-    records: { muscleUp: 10, pullUp: 50, dip: 90, squat: 160 },
+    records: { muscleUp: 15, pullUp: 40, dip: 70, squat: 150 },
     goals: {}, // vide = on utilise les objectifs par défaut de DISCIPLINES
     sessionsGoal: 5, // objectif de séances par semaine (Ten)
     distanceGoal: 30, // objectif de course par semaine en km (Émission)

@@ -157,6 +157,9 @@ export const STORAGE_KEYS = {
   sync: "dashboard-training-sync",
 };
 
-export const MAX_PHOTO_SIZE = 400; // en pixels : la photo est réduite pour tenir dans le localStorage
+// Photo de profil : carré de 1080 px au maximum, en JPEG qualité 0,9.
+// Assez net pour un écran de téléphone, et léger pour le localStorage (≈ 150 à 400 Ko).
+export const MAX_PHOTO_SIZE = 1080;
+export const PHOTO_QUALITY = 0.9;
 
 export const TEMPLATE_URL = BASE + "template-program.csv";

@@ -202,7 +202,7 @@ Dashboard-Training/
 ### ⚠️ Limites connues
 
 - Les données restent dans **ce navigateur, sur cet appareil** (`localStorage`, pas de backend) : le téléphone et l'ordinateur ne partagent pas leurs données. La synchro Google Sheets permet de retrouver le même programme partout.
-- La photo est réduite à 400 px pour tenir dans le `localStorage`.
+- La photo est recadrée en carré et réduite à 1080 px (environ 150 à 400 Ko) pour tenir dans le `localStorage` tout en restant nette sur téléphone.
 - La synchronisation Google Sheets va dans un seul sens (tableur → dashboard) et demande un tableur **partagé par lien** : toute personne qui a le lien peut le lire.
 
 ### 🔭 Pour plus tard
@@ -292,7 +292,7 @@ In the repository, set *Settings → Pages → Source* to **GitHub Actions** onc
 ### ⚠️ Known limitations
 
 - Data stays in **this browser on this device** (no backend yet); phone and computer don't share data.
-- The photo is resized to 400 px to fit in `localStorage`.
+- The photo is cropped to a square and resized to 1080 px (about 150–400 KB): sharp on phones, small enough for `localStorage`.
 - Google Sheets sync is one-way and requires a sheet shared by link.
 
 ### 🔭 Roadmap

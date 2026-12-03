@@ -44,8 +44,11 @@ function ProfileForm({ profile, onSave }) {
     if (!picture) {
       return;
     }
-    if (picture.type !== "image/png" && picture.type !== "image/jpeg") {
-      setError("The picture must be a PNG or JPEG file.");
+    // Sur téléphone, la galerie envoie parfois une photo sans type, ou en HEIC / WebP :
+    // on refuse seulement ce qui n'est clairement pas une image, et on laisse le
+    // navigateur essayer de la lire.
+    if (picture.type && !picture.type.startsWith("image/")) {
+      setError("Please choose a picture (JPEG, PNG, WebP…).");
       event.target.value = "";
       return;
     }
@@ -53,6 +56,7 @@ function ProfileForm({ profile, onSave }) {
       update("photo", await resizePicture(picture));
     } catch (pictureError) {
       setError(pictureError.message);
+      event.target.value = "";
     }
   }
 
@@ -96,8 +100,24 @@ function ProfileForm({ profile, onSave }) {
         {draft.photo && (
           <img src={draft.photo} alt="Preview of the chosen photo" className="modal-preview" />
         )}
-        <label htmlFor="id-picture">Choose your picture</label>
-        <input type="file" accept="image/png, image/jpeg" id="id-picture" onChange={handlePicture} />
+        {/* Le vrai champ fichier est caché : on touche le bouton (label) pour ouvrir
+            la galerie ou l'appareil photo du téléphone */}
+        <input
+          type="file"
+          accept="image/*"
+          id="id-picture"
+          className="visually-hidden"
+          onChange={handlePicture}
+        />
+        <label htmlFor="id-picture" className="btn-picture">
+          <span aria-hidden="true">📷 </span>
+          {draft.photo ? "Change your picture" : "Choose your picture"}
+        </label>
+        {draft.photo && (
+          <button type="button" className="btn-link" onClick={() => update("photo", "")}>
+            Remove the picture
+          </button>
+        )}
       </div>
 
       <label htmlFor="lastname">Last name</label>
