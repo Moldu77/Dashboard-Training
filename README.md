@@ -44,6 +44,8 @@ Dashboard Training est une application web **installable sur téléphone** (PWA)
 | 📅 | Tableau de séances éditable (7 jours par semaine) | ✅ Fait |
 | ➕ | Ajout / suppression d'exercices | ✅ Fait |
 | 🗓️ | Semaines 1 à X : navigation, ajout, copie, suppression | ✅ Fait |
+| ✅ | Case « Done » : un jour terminé est caché et résumé | ✅ Fait |
+| 📆 | Onglets des jours : afficher un seul jour ou toute la semaine | ✅ Fait |
 | 🔄 | Synchronisation d'un programme depuis Google Sheets | ✅ Fait |
 | 📊 | Jauges des mouvements principaux (PR ÷ objectif) | ✅ Fait |
 | 🧬 | Stats Nen : type d'aura (hexagone), Ten, Zetsu, Ren, Hatsu | ✅ Fait |
@@ -56,6 +58,8 @@ Dashboard Training est une application web **installable sur téléphone** (PWA)
 2. Dans **Training sessions**, ajoute des exercices à chaque jour (séries, répétitions, charge, RPE, commentaire). Tout est enregistré automatiquement.
 3. Ajoute des semaines avec **+ Add a week**, ou recopie la semaine précédente avec **Copy previous week**.
 4. Les **jauges** se mettent à jour toutes seules.
+5. Coche **Done** quand une séance est finie : le jour est caché de la semaine (le lien **Show them** le réaffiche, sous forme de résumé). La case reste cochée après un import Google Sheets, et **Copy previous week** repart de cases décochées.
+6. Les **onglets des jours** (`Week`, `Mon`, `Tue`…) affichent un seul jour ou toute la semaine. ✓ = terminé, • = séance à faire. Sur téléphone, l'app ouvre directement la prochaine séance à faire, et passe à la suivante dès que tu coches **Done**.
 
 ### 🔄 Synchroniser un programme Google Sheets
 
@@ -233,6 +237,8 @@ Dashboard Training is a web app, **installable on your phone** (PWA), to plan an
 | 🏷️ | Records and goals per discipline | ✅ Done |
 | 📅 | Editable session table (7 days per week) | ✅ Done |
 | 🗓️ | Weeks 1 to X: navigate, add, copy, delete | ✅ Done |
+| ✅ | "Done" checkbox: a finished day is hidden and summarized | ✅ Done |
+| 📆 | Day tabs: show a single day or the whole week (phone opens on the next session) | ✅ Done |
 | 🔄 | Sync a training program from Google Sheets | ✅ Done |
 | 📊 | Main-lift gauges (PR ÷ goal) | ✅ Done |
 | 🧬 | Nen stats: aura type (hexagon), Ten, Zetsu, Ren, Hatsu | ✅ Done |

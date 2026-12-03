@@ -1204,3 +1204,320 @@ button:focus-visible,
     padding-bottom: calc(32px + env(safe-area-inset-bottom));
   }
 }
+
+/* ===== Onglets des jours et jours terminés ===== */
+.day-tabs {
+  display: flex;
+  gap: 6px;
+  margin: 0 0 6px;
+  padding: 6px 0;
+  overflow-x: auto;
+  scrollbar-width: none; /* la barre de défilement est inutile au doigt */
+}
+
+.day-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.day-tab {
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+  align-items: center;
+  min-width: 44px;
+  padding: 6px 8px 4px;
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text);
+  cursor: pointer;
+  background: #2c303b;
+  border: 1px solid #444a58;
+  border-radius: 10px;
+}
+
+.day-tab-all {
+  justify-content: center;
+}
+
+.day-tab-mark {
+  height: 1.1em;
+  font-size: 0.8rem;
+  line-height: 1.1;
+  color: var(--gold);
+}
+
+.day-tab.is-rest {
+  color: var(--text-muted);
+}
+
+.day-tab.is-done {
+  color: var(--text-muted);
+  border-color: rgba(63, 174, 90, 0.5);
+}
+
+.day-tab.is-done .day-tab-mark {
+  color: var(--accent);
+}
+
+/* Onglet sélectionné */
+.day-tab[aria-pressed="true"] {
+  color: var(--bg);
+  background: var(--gold);
+  border-color: var(--gold);
+}
+
+.day-tab[aria-pressed="true"] .day-tab-mark {
+  color: var(--bg);
+}
+
+.done-toggle {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  margin: 4px 0 8px;
+  font-size: 0.85rem;
+  color: var(--accent);
+}
+
+.done-toggle .btn-link:hover {
+  color: var(--text);
+}
+
+.week-complete {
+  margin: 8px 0;
+  padding: 12px;
+  text-align: center;
+  color: var(--accent);
+  background: rgba(63, 174, 90, 0.08);
+  border: 1px solid rgba(63, 174, 90, 0.45);
+  border-radius: 10px;
+}
+
+/* Case « Done » */
+.day-done {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px 4px 6px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  cursor: pointer;
+  border: 1px solid #444a58;
+  border-radius: 999px;
+}
+
+.day-done input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+.day-done:has(input:checked) {
+  color: var(--accent);
+  border-color: rgba(63, 174, 90, 0.6);
+}
+
+.day-done:has(input:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.btn-add-exercise {
+  margin-top: 8px;
+}
+
+/* Jour terminé : version compacte en lecture seule */
+.day.is-done .day-header h3 {
+  color: var(--accent);
+}
+
+.day-title-text {
+  flex: 1;
+  min-width: 120px;
+  margin: 0;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.day-recap {
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.85rem;
+}
+
+.day-recap li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 2px 12px;
+  padding: 6px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.recap-name {
+  color: var(--text);
+}
+
+.recap-detail {
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ===== Téléphone : lecture plus confortable ===== */
+@media (max-width: 719px) {
+  main {
+    padding: 16px 10px;
+  }
+
+  .dashboard-grid {
+    margin-top: 20px;
+    gap: 16px;
+  }
+
+  .panel {
+    padding: 14px 12px;
+  }
+
+  /* 16px minimum : sinon l'iPhone zoome dans la page à chaque champ touché */
+  .day-title,
+  .exercise-table input,
+  .week-nav select {
+    font-size: 16px;
+  }
+
+  .panel-header {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .week-nav select {
+    flex: 1;
+    height: 40px;
+  }
+
+  .week-nav .btn-icon {
+    width: 40px;
+    height: 40px;
+  }
+
+  /* Actions de semaine : trois boutons compacts sur une ligne */
+  .week-actions {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+  }
+
+  .week-actions button {
+    padding: 8px 4px;
+    font-size: 0.75rem;
+  }
+
+  .btn-sheets {
+    flex: 1;
+    justify-content: center;
+  }
+
+  /* Les onglets des jours restent en haut de l'écran pendant le défilement */
+  .day-tabs {
+    position: sticky;
+    top: 0;
+    z-index: 3;
+    margin: 0 -12px 6px;
+    padding: 8px 12px;
+    background: var(--card-bg);
+    border-bottom: 1px solid rgba(227, 196, 107, 0.2);
+  }
+
+  .day-tabs {
+    gap: 4px;
+  }
+
+  /* Les 8 onglets se partagent la largeur, même sur un petit écran */
+  .day-tab {
+    flex: 1 1 0;
+    min-width: 0;
+    padding: 8px 0 4px;
+    font-size: 0.75rem;
+  }
+
+  .day {
+    padding: 14px 0;
+  }
+
+  /* En-tête du jour : nom du jour + case Done, puis le nom de séance en dessous */
+  .day-header h3 {
+    flex: 1;
+    width: auto;
+    font-size: 0.9rem;
+  }
+
+  .day-header .day-done {
+    order: 2;
+  }
+
+  .day-header .day-title,
+  .day-header .day-title-text {
+    order: 3;
+    flex-basis: 100%;
+  }
+
+  .day-title {
+    padding: 8px 10px;
+    font-size: 1.05rem;
+  }
+
+  .day-done {
+    padding: 6px 12px 6px 8px;
+    font-size: 0.85rem;
+  }
+
+  .day-done input {
+    width: 22px;
+    height: 22px;
+  }
+
+  /* Cartes d'exercice : nom bien visible, chiffres plus grands */
+  .exercise-table tr {
+    gap: 8px;
+    padding: 12px 48px 12px 12px;
+    border-radius: 10px;
+  }
+
+  .exercise-table .col-name input {
+    font-weight: 700;
+  }
+
+  .exercise-table input {
+    padding: 8px;
+  }
+
+  .exercise-table .col-action {
+    top: 10px;
+    right: 10px;
+  }
+
+  .btn-delete {
+    width: 34px;
+    height: 34px;
+  }
+
+  .btn-add-exercise {
+    width: 100%;
+    padding: 10px;
+    font-size: 0.9rem;
+  }
+
+  .day-recap {
+    font-size: 0.95rem;
+  }
+
+  .day-recap li {
+    flex-direction: column;
+  }
+}

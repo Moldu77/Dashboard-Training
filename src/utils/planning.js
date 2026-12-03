@@ -105,6 +105,29 @@ export function getWeekTotals(week) {
   return { sessions, sets, reps, tonnage };
 }
 
+// Jours d'entraînement (avec au moins un exercice) déjà cochés « terminés »
+export function countDoneDays(week) {
+  return week.days.filter((day) => day.done && day.exercises.length > 0).length;
+}
+
+// Jour à afficher en priorité sur téléphone : la prochaine séance pas encore faite,
+// en partant d'aujourd'hui. S'il n'y en a plus, on affiche aujourd'hui.
+export function getFocusDay(week) {
+  const today = (new Date().getDay() + 6) % 7; // getDay() : 0 = dimanche -> on veut 0 = lundi
+  const todo = week.days
+    .map((day, index) => (day.exercises.length > 0 && !day.done ? index : -1))
+    .filter((index) => index >= 0);
+  if (todo.length === 0) {
+    return today;
+  }
+  return todo.find((index) => index >= today) ?? todo[0];
+}
+
+// Copie d'une semaine avec toutes les cases « terminé » décochées
+export function resetDoneDays(week) {
+  return { ...week, days: week.days.map((day) => ({ ...day, done: false })) };
+}
+
 export function weekHasData(week) {
   return week.days.some((day) => day.exercises.length > 0 || day.title);
 }
@@ -118,7 +141,14 @@ export function mergeWeeks(planning, sheetWeeks) {
     weeks.push(createEmptyWeek());
   }
   numbers.forEach((number) => {
-    weeks[number - 1] = sheetWeeks[number];
+    const oldWeek = planning.weeks[number - 1];
+    // Les jours déjà cochés « terminés » le restent après l'import
+    weeks[number - 1] = {
+      ...sheetWeeks[number],
+      days: sheetWeeks[number].days.map((day, index) =>
+        oldWeek?.days[index]?.done ? { ...day, done: true } : day
+      ),
+    };
   });
   // On affiche la première semaine importée
   return { weeks, currentWeek: Math.min(...numbers) - 1 };
