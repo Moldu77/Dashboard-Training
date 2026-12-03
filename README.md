@@ -5,10 +5,10 @@
 **Ton planning d'entraînement, façon fiche de personnage.**
 *Your training planner, character-sheet style.*
 
-![HTML5](https://img.shields.io/badge/HTML5-E34F26?logo=html5&logoColor=white)
-![CSS3](https://img.shields.io/badge/CSS3-1572B6?logo=css3&logoColor=white)
-![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?logo=javascript&logoColor=black)
-![Status](https://img.shields.io/badge/status-V1-3fae5a)
+![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)
+![Vite](https://img.shields.io/badge/Vite-8-646CFF?logo=vite&logoColor=white)
+![PWA](https://img.shields.io/badge/PWA-installable-5A0FC8?logo=pwa&logoColor=white)
+![Status](https://img.shields.io/badge/status-V2-3fae5a)
 
 🇫🇷 [Français](#-français) · 🇬🇧 [English](#-english)
 
@@ -20,13 +20,13 @@
 
 ### ✨ C'est quoi ?
 
-Dashboard Training est une application web pour planifier et suivre ses entraînements de force (streetlifting, powerlifting, bodybuilding). Elle réunit :
+Dashboard Training est une application web **installable sur téléphone** (PWA) pour planifier et suivre ses entraînements de force (streetlifting, powerlifting, bodybuilding). Elle réunit :
 
 - 🪪 une **carte de profil** inspirée des fiches de personnage (photo, badge de discipline, infos, records)
 - 📅 un **tableau de séances** éditable, semaine par semaine
 - 📊 des **stats inspirées du Nen** de *Hunter × Hunter* (type d'aura, Ten, Zetsu, Ren, Hatsu), construites sur tes records personnels (PR) et tes séances
 
-> 🚧 **Projet en cours (version 1).** C'est un projet d'apprentissage, et il fait partie de mon portfolio.
+> 🚧 **Projet en cours (version 2 : React + PWA).** C'est un projet d'apprentissage, et il fait partie de mon portfolio. La version 1 (HTML, CSS et JavaScript sans framework) reste disponible dans l'historique Git.
 
 <!-- Ajoute une capture d'écran ici quand tu en as une :
 ![Aperçu du dashboard](assets/screenshot.png) -->
@@ -48,6 +48,7 @@ Dashboard Training est une application web pour planifier et suivre ses entraîn
 | 📊 | Jauges des mouvements principaux (PR ÷ objectif) | ✅ Fait |
 | 🧬 | Stats Nen : type d'aura (hexagone), Ten, Zetsu, Ren, Hatsu | ✅ Fait |
 | 📱 | Responsive (téléphone, tablette, ordinateur) | ✅ Fait |
+| 📲 | Installable comme une app (PWA), fonctionne hors ligne | ✅ Fait |
 
 ### 🕹️ Utilisation
 
@@ -60,7 +61,7 @@ Dashboard Training est une application web pour planifier et suivre ses entraîn
 
 1. Écris ton programme dans Google Sheets. Deux formats sont reconnus.
 
-   **Format A : un seul tableau.** Importe le modèle [`assets/template-program.csv`](assets/template-program.csv) (*Fichier → Importer*), ou recopie sa première ligne :
+   **Format A : un seul tableau.** Importe le modèle [`public/template-program.csv`](public/template-program.csv) (*Fichier → Importer*), ou recopie sa première ligne :
 
    | Week | Day | Session | Exercise | Sets | Reps | Load | RPE | Comment |
    |---|---|---|---|---|---|---|---|---|
@@ -128,37 +129,75 @@ Les objectifs sont modifiables dans la modale.
 
 ### 🛠️ Technologies
 
-- **HTML** sémantique (`header`, `main`, `article`, `section`, `aside`, `dl`, `table`)
-- **CSS** : Flexbox, Grid, variables, media queries (mobile first)
-- **JavaScript** sans framework : DOM, événements, `localStorage`, `FileReader`/`canvas` pour la photo
-- **Accessibilité** : `role="dialog"`, `aria-modal`, `aria-hidden`, focus piégé dans la modale, `role="progressbar"` sur les jauges
+- **React 19** : composants, `useState`, `useMemo`, `useEffect`, hook maison `useLocalStorage`
+- **Vite** : serveur de développement et build
+- **PWA** (`vite-plugin-pwa`) : manifeste, icônes, service worker (l'app s'ouvre hors ligne et se met à jour toute seule)
+- **CSS** : Flexbox, Grid, variables, media queries (mobile first), zones sûres des téléphones (`safe-area-inset`)
+- **Accessibilité** : `role="dialog"`, `aria-modal`, focus piégé dans la modale, `role="progressbar"` sur les jauges
+- **GitHub Actions** : déploiement automatique sur GitHub Pages
 
 ### 🚀 Lancer le projet
 
-Aucune installation : ouvre `index.html` dans ton navigateur, ou utilise l'extension **Live Server** de VS Code.
+Il faut [Node.js](https://nodejs.org/) (version 20 ou plus).
 
 ```bash
 git clone https://github.com/Moldu77/Dashboard-Training.git
 cd Dashboard-Training
+npm install      # installe les dépendances
+npm run dev      # lance l'app sur http://localhost:5173
 ```
+
+| Commande | Rôle |
+|---|---|
+| `npm run dev` | Serveur de développement (rechargement à chaque modification) |
+| `npm run build` | Version finale dans le dossier `dist/` |
+| `npm run preview` | Teste la version finale (avec le service worker) |
+| `npm run icons` | Régénère les icônes de l'app à partir de `public/icon.svg` |
+
+### 📲 Installer l'app sur son téléphone
+
+L'app doit d'abord être en ligne (voir la section suivante). Ouvre son adresse sur ton téléphone, puis :
+
+- **Android (Chrome)** : bouton **Install app** dans l'en-tête, ou menu ⋮ → *Installer l'application*.
+- **iPhone (Safari)** : bouton *Partager* → *Sur l'écran d'accueil*.
+
+L'app s'ouvre alors en plein écran, comme une app classique, même sans réseau. Seul l'import Google Sheets a besoin d'Internet.
+
+### 🌐 Mettre l'app en ligne (GitHub Pages)
+
+1. Sur GitHub : *Settings → Pages → Source* : choisis **GitHub Actions** (à faire une seule fois).
+2. Chaque `git push` sur la branche `main` lance le workflow [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml), qui construit l'app et la publie.
+3. L'app est ensuite disponible sur `https://<ton-pseudo>.github.io/Dashboard-Training/`.
 
 ### 📁 Structure
 
 ```
 Dashboard-Training/
-├── index.html
-├── assets/
-│   ├── styles.css
-│   ├── script.js
+├── index.html                 # point d'entrée de Vite
+├── vite.config.js             # config Vite + PWA (manifeste, cache)
+├── pwa-assets.config.js       # génération des icônes
+├── package.json
+├── public/                    # fichiers copiés tels quels
+│   ├── icon.svg               # icône source de l'app
+│   ├── pwa-*.png, favicon.ico # icônes générées
 │   ├── template-program.csv   # modèle de programme pour Google Sheets
-│   └── icons/        # badges des disciplines (SVG)
+│   └── icons/                 # badges des disciplines (SVG)
+├── src/
+│   ├── main.jsx               # démarrage de React + service worker
+│   ├── App.jsx                # page principale
+│   ├── config.js              # disciplines, types Nen, colonnes reconnues…
+│   ├── styles.css
+│   ├── components/            # ProfileCard, ProfileModal, SessionsPanel, SheetsBar, GaugesPanel, NenHexagon…
+│   ├── hooks/useLocalStorage.js
+│   └── utils/                 # calculs : nen.js, planning.js, sheets.js, format.js, photo.js
+├── .github/workflows/deploy.yml
 ├── projet-dashboard-entrainement.md   # dossier de briefing
 └── README.md
 ```
 
 ### ⚠️ Limites connues
 
-- Les données restent dans **ce navigateur, sur cet ordinateur** (`localStorage`, pas de backend).
+- Les données restent dans **ce navigateur, sur cet appareil** (`localStorage`, pas de backend) : le téléphone et l'ordinateur ne partagent pas leurs données. La synchro Google Sheets permet de retrouver le même programme partout.
 - La photo est réduite à 400 px pour tenir dans le `localStorage`.
 - La synchronisation Google Sheets va dans un seul sens (tableur → dashboard) et demande un tableur **partagé par lien** : toute personne qui a le lien peut le lire.
 
@@ -175,13 +214,13 @@ Dashboard-Training/
 
 ### ✨ What is it?
 
-Dashboard Training is a web app to plan and track strength training (streetlifting, powerlifting, bodybuilding). It brings together:
+Dashboard Training is a web app, **installable on your phone** (PWA), to plan and track strength training (streetlifting, powerlifting, bodybuilding). It brings together:
 
 - 🪪 a **profile card** inspired by character sheets (photo, discipline badge, info, records)
 - 📅 an editable **session table**, week by week
 - 📊 **Nen-inspired stats** from *Hunter × Hunter* (aura type, Ten, Zetsu, Ren, Hatsu), built on your personal records (PRs) and sessions
 
-> 🚧 **Work in progress (version 1).** This is a learning project and part of my portfolio.
+> 🚧 **Work in progress (version 2: React + PWA).** This is a learning project and part of my portfolio. Version 1 (vanilla HTML, CSS and JavaScript) is still in the Git history.
 
 ### 🎯 Features
 
@@ -198,6 +237,7 @@ Dashboard Training is a web app to plan and track strength training (streetlifti
 | 📊 | Main-lift gauges (PR ÷ goal) | ✅ Done |
 | 🧬 | Nen stats: aura type (hexagon), Ten, Zetsu, Ren, Hatsu | ✅ Done |
 | 📱 | Responsive (phone, tablet, desktop) | ✅ Done |
+| 📲 | Installable app (PWA), works offline | ✅ Done |
 
 ### 📐 How the Nen stats work
 
@@ -211,7 +251,7 @@ Ranks go from **E** to **S** (20 / 40 / 60 / 75 / 90 % thresholds).
 
 ### 🔄 Google Sheets sync
 
-1. Create a Google Sheet from [`assets/template-program.csv`](assets/template-program.csv) (*File → Import*). Columns: `Week`, `Day`, `Session`, `Exercise`, `Sets`, `Reps`, `Load`, `RPE`, `Comment` (French headers work too).
+1. Create a Google Sheet from [`public/template-program.csv`](public/template-program.csv) (*File → Import*). Columns: `Week`, `Day`, `Session`, `Exercise`, `Sets`, `Reps`, `Load`, `RPE`, `Comment` (French headers work too).
 2. Share it with *Anyone with the link → Viewer*.
 3. In the dashboard, click the green **Import from Google Sheets** button (above the session table), paste the link and click **Import**. Next time, one click on the button re-imports the program; **Change sheet** lets you pick another sheet.
 
@@ -221,15 +261,31 @@ Weeks found in the sheet replace the same weeks in the dashboard; other weeks ar
 
 ### 🛠️ Tech stack
 
-Vanilla **HTML**, **CSS** and **JavaScript**, no framework, no build step. Data is stored in `localStorage`.
+**React 19** + **Vite**, made installable with `vite-plugin-pwa` (manifest, icons, offline service worker). Data is stored in `localStorage`. Deployed to GitHub Pages with GitHub Actions.
 
 ### 🚀 Getting started
 
-No install needed: open `index.html` in your browser (or use VS Code's **Live Server**).
+Requires [Node.js](https://nodejs.org/) 20+.
+
+```bash
+npm install
+npm run dev       # http://localhost:5173
+npm run build     # production build in dist/
+npm run preview   # test the production build
+npm run icons     # regenerate app icons from public/icon.svg
+```
+
+### 📲 Install on your phone
+
+Open the deployed app on your phone. **Android (Chrome)**: tap **Install app** in the header (or ⋮ → *Install app*). **iPhone (Safari)**: *Share* → *Add to Home Screen*. The app then opens full screen and works offline; only the Google Sheets import needs a connection.
+
+### 🌐 Deploy (GitHub Pages)
+
+In the repository, set *Settings → Pages → Source* to **GitHub Actions** once. Every push to `main` then builds and publishes the app to `https://<username>.github.io/Dashboard-Training/`.
 
 ### ⚠️ Known limitations
 
-- Data stays in **this browser on this computer** (no backend yet).
+- Data stays in **this browser on this device** (no backend yet); phone and computer don't share data.
 - The photo is resized to 400 px to fit in `localStorage`.
 - Google Sheets sync is one-way and requires a sheet shared by link.
 

@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- Fond sombre arrondi, comme la carte de profil -->
+  <rect width="512" height="512" rx="96" fill="#12141a"/>
+  <!-- Hexagone du Nen -->
+  <polygon points="256,72 415,164 415,348 256,440 97,348 97,164" fill="none" stroke="#e3c46b" stroke-width="22" stroke-linejoin="round"/>
+  <!-- Haltère au centre -->
+  <g fill="#e3c46b">
+    <rect x="150" y="242" width="212" height="28" rx="8"/>
+    <rect x="166" y="190" width="34" height="132" rx="10"/>
+    <rect x="312" y="190" width="34" height="132" rx="10"/>
+    <rect x="132" y="212" width="26" height="88" rx="8"/>
+    <rect x="354" y="212" width="26" height="88" rx="8"/>
+  </g>
+</svg>
