@@ -33,6 +33,7 @@ Le style s'inspire des pages de manga : encre noire sur papier, cadres de cases,
 | 🏷️ | Records et objectifs selon la discipline |
 | 📅 | Tableau de séances éditable (7 jours par semaine) |
 | 🗓️ | Semaines 1 à X : navigation, ajout, copie, suppression |
+| ☑️ | Une case à cocher par série, avec le compte (ex. 2/4) |
 | ✅ | Case « Done » : un jour terminé est caché et résumé |
 | 📆 | Onglets des jours : un seul jour ou toute la semaine |
 | 🔄 | Import d'un programme depuis Google Sheets |
@@ -46,12 +47,13 @@ Le style s'inspire des pages de manga : encre noire sur papier, cadres de cases,
 
 1. Clique sur **Edit profile** pour renseigner ton nom, ta discipline, ta photo, tes PR et tes objectifs.
 2. Dans **Training sessions**, ajoute des exercices à chaque jour (séries, répétitions, charge, RPE, commentaire). Tout est enregistré automatiquement.
-3. Ajoute des semaines avec **+ Add a week**, ou recopie la semaine précédente avec **Copy previous week**.
-4. Les **jauges**, les **stats Nen** et ton **rang** se mettent à jour tout seuls.
-5. Coche **Done** quand une séance est finie : le jour est caché de la semaine (le lien **Show them** le réaffiche, sous forme de résumé). La case reste cochée après un import Google Sheets, et **Copy previous week** repart de cases décochées.
-6. Les **onglets des jours** (`Week`, `Mon`, `Tue`…) affichent un seul jour ou toute la semaine. ✓ = terminé, • = séance à faire. Sur téléphone, l'app ouvre directement la prochaine séance à faire, et passe à la suivante dès que tu coches **Done**.
-7. L'interrupteur **Dark mode**, en haut de la page, passe du mode clair au mode sombre. Ton choix est gardé pour les prochaines visites.
-8. En bas des stats, le bouton **How is the Nen calculated?** explique comment chaque stat est calculée.
+3. Pendant la séance, coche les cases de la colonne **Sets done** au fil des séries : il y a une case par série (selon le nombre indiqué dans **Sets**) et un compteur, qui passe au vert quand tout est fait. Les cases restent cochées après un import Google Sheets si l'exercice n'a pas changé, et **Copy previous week** repart de cases vides.
+4. Ajoute des semaines avec **+ Add a week**, ou recopie la semaine précédente avec **Copy previous week**.
+5. Les **jauges**, les **stats Nen** et ton **rang** se mettent à jour tout seuls.
+6. Coche **Done** quand une séance est finie : le jour est caché de la semaine (le lien **Show them** le réaffiche, sous forme de résumé). La case reste cochée après un import Google Sheets, et **Copy previous week** repart de cases décochées.
+7. Les **onglets des jours** (`Week`, `Mon`, `Tue`…) affichent un seul jour ou toute la semaine. ✓ = terminé, • = séance à faire. Sur téléphone, l'app ouvre directement la prochaine séance à faire, et passe à la suivante dès que tu coches **Done**.
+8. L'interrupteur **Dark mode**, en haut de la page, passe du mode clair au mode sombre. Ton choix est gardé pour les prochaines visites.
+9. En bas des stats, le bouton **How is the Nen calculated?** explique comment chaque stat est calculée.
 
 ### 🔄 Importer un programme Google Sheets
 
@@ -163,6 +165,7 @@ The look is inspired by manga pages: black ink on paper, panel frames, screenton
 | 🏷️ | Records and goals per discipline |
 | 📅 | Editable session table (7 days per week) |
 | 🗓️ | Weeks 1 to X: navigate, add, copy, delete |
+| ☑️ | One checkbox per set, with a counter (e.g. 2/4) |
 | ✅ | "Done" checkbox: a finished day is hidden and summarized |
 | 📆 | Day tabs: a single day or the whole week (phone opens on the next session) |
 | 🔄 | Import a training program from Google Sheets |
@@ -176,12 +179,13 @@ The look is inspired by manga pages: black ink on paper, panel frames, screenton
 
 1. Click **Edit profile** to fill in your name, discipline, photo, PRs and goals.
 2. In **Training sessions**, add exercises to each day (sets, reps, load, RPE, comment). Everything is saved automatically.
-3. Add weeks with **+ Add a week**, or copy the previous one with **Copy previous week**.
-4. **Gauges**, **Nen stats** and your **rank** update on their own.
-5. Tick **Done** when a session is finished: the day is hidden from the week view (**Show them** brings it back as a summary).
-6. **Day tabs** (`Week`, `Mon`, `Tue`…) show a single day or the whole week. ✓ = done, • = session to do.
-7. The **Dark mode** switch at the top of the page toggles light and dark mode. Your choice is kept for next time.
-8. At the bottom of the stats, **How is the Nen calculated?** explains each stat.
+3. During the session, tick the boxes in the **Sets done** column as you go: one box per set (based on **Sets**) and a counter that turns green when everything is done. **Copy previous week** starts with empty boxes.
+4. Add weeks with **+ Add a week**, or copy the previous one with **Copy previous week**.
+5. **Gauges**, **Nen stats** and your **rank** update on their own.
+6. Tick **Done** when a session is finished: the day is hidden from the week view (**Show them** brings it back as a summary).
+7. **Day tabs** (`Week`, `Mon`, `Tue`…) show a single day or the whole week. ✓ = done, • = session to do.
+8. The **Dark mode** switch at the top of the page toggles light and dark mode. Your choice is kept for next time.
+9. At the bottom of the stats, **How is the Nen calculated?** explains each stat.
 
 ### 🔄 Google Sheets import
 

@@ -1,6 +1,34 @@
 import { DAYS, EXERCISE_FIELDS } from "../config.js";
+import { countSetsDone, getSetCount, toggleSet } from "../utils/planning.js";
 
-// Résumé court d'un exercice pour un jour terminé : "4 × 5 · 35 kg · RPE 8"
+// Cases à cocher d'un exercice : une case numérotée par série, puis « 2/4 »
+function SetChecks({ exercise, label, onToggle }) {
+  const count = getSetCount(exercise);
+  if (count === 0) {
+    return <span className="set-checks-empty">Enter sets</span>;
+  }
+  const doneCount = countSetsDone(exercise);
+  return (
+    <div className="set-checks" role="group" aria-label={label}>
+      {Array.from({ length: count }, (_, setIndex) => (
+        <label key={setIndex} className="set-check">
+          <input
+            type="checkbox"
+            checked={Boolean(exercise.setsDone?.[setIndex])}
+            aria-label={"Set " + (setIndex + 1) + " of " + count}
+            onChange={() => onToggle(setIndex)}
+          />
+          <span aria-hidden="true">{setIndex + 1}</span>
+        </label>
+      ))}
+      <span className={"set-count" + (doneCount === count ? " is-complete" : "")}>
+        {doneCount}/{count}
+      </span>
+    </div>
+  );
+}
+
+// Résumé court d'un exercice pour un jour terminé : "4 × 5 · 35 kg · RPE 8 · 4/4 sets done"
 function describeExercise(exercise) {
   const parts = [];
   if (exercise.sets || exercise.reps) {
@@ -11,6 +39,9 @@ function describeExercise(exercise) {
   }
   if (exercise.rpe) {
     parts.push("RPE " + exercise.rpe);
+  }
+  if (countSetsDone(exercise) > 0) {
+    parts.push(countSetsDone(exercise) + "/" + getSetCount(exercise) + " sets done");
   }
   return parts.join(" · ");
 }
@@ -95,6 +126,9 @@ export default function DaySection({
                     {field.label}
                   </th>
                 ))}
+                <th scope="col" className="col-checks">
+                  Sets done
+                </th>
                 <th scope="col">
                   <span className="visually-hidden">Actions</span>
                 </th>
@@ -118,6 +152,17 @@ export default function DaySection({
                       />
                     </td>
                   ))}
+                  <td className="col-checks" data-label="Sets done">
+                    <SetChecks
+                      exercise={exercise}
+                      label={
+                        "Sets done, " + (exercise.name || "exercise " + (rowIndex + 1)) + ", " + dayName
+                      }
+                      onToggle={(setIndex) =>
+                        onChangeExercise(rowIndex, "setsDone", toggleSet(exercise, setIndex))
+                      }
+                    />
+                  </td>
                   <td className="col-action">
                     <button
                       type="button"

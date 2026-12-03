@@ -1,6 +1,6 @@
 /* Données du profil et du planning : valeurs par défaut et calculs */
 
-import { DAYS } from "../config.js";
+import { DAYS, MAX_SET_BOXES } from "../config.js";
 import { toNumber } from "./format.js";
 
 // Profil de démonstration (fictif), utilisé au tout premier chargement.
@@ -26,7 +26,32 @@ export function createEmptyWeek() {
 }
 
 export function createEmptyExercise() {
-  return { name: "", sets: "", reps: "", load: "", rpe: "", comment: "" };
+  return { name: "", sets: "", reps: "", load: "", rpe: "", comment: "", setsDone: [] };
+}
+
+/* ===== Séries cochées =====
+   setsDone est une liste de vrai/faux, une case par série : [true, true, false, false]
+   = séries 1 et 2 faites sur 4. Elle peut être plus courte ou plus longue que le nombre
+   de séries (si on le change) : on ne regarde que les premières cases. */
+
+// Nombre de cases à afficher : le nombre de séries (entier, entre 0 et MAX_SET_BOXES)
+export function getSetCount(exercise) {
+  return Math.min(MAX_SET_BOXES, Math.max(0, Math.floor(toNumber(exercise.sets))));
+}
+
+// Nombre de séries cochées parmi les séries prévues
+export function countSetsDone(exercise) {
+  const count = getSetCount(exercise);
+  return (exercise.setsDone || []).slice(0, count).filter(Boolean).length;
+}
+
+// Coche ou décoche une série. Renvoie une NOUVELLE liste (état React immuable).
+export function toggleSet(exercise, setIndex) {
+  const done = Array.from({ length: getSetCount(exercise) }, (_, index) =>
+    Boolean(exercise.setsDone?.[index])
+  );
+  done[setIndex] = !done[setIndex];
+  return done;
 }
 
 // Planning de démonstration : une semaine d'exemple
@@ -124,9 +149,21 @@ export function getFocusDay(week) {
   return todo.find((index) => index >= today) ?? todo[0];
 }
 
-// Copie d'une semaine avec toutes les cases « terminé » décochées
+// Copie d'une semaine avec toutes les cases « terminé » et toutes les séries décochées
 export function resetDoneDays(week) {
-  return { ...week, days: week.days.map((day) => ({ ...day, done: false })) };
+  return {
+    ...week,
+    days: week.days.map((day) => ({
+      ...day,
+      done: false,
+      exercises: day.exercises.map((exercise) => ({ ...exercise, setsDone: [] })),
+    })),
+  };
+}
+
+// Même exercice ? (même nom, sans tenir compte des majuscules et des espaces)
+function sameExercise(a, b) {
+  return String(a?.name ?? "").trim().toLowerCase() === String(b?.name ?? "").trim().toLowerCase();
 }
 
 export function weekHasData(week) {
@@ -143,12 +180,23 @@ export function mergeWeeks(planning, sheetWeeks) {
   }
   numbers.forEach((number) => {
     const oldWeek = planning.weeks[number - 1];
-    // Les jours déjà cochés « terminés » le restent après l'import
+    // Les jours déjà cochés « terminés » le restent après l'import, et les séries cochées
+    // aussi, si l'exercice à la même place a le même nom
     weeks[number - 1] = {
       ...sheetWeeks[number],
-      days: sheetWeeks[number].days.map((day, index) =>
-        oldWeek?.days[index]?.done ? { ...day, done: true } : day
-      ),
+      days: sheetWeeks[number].days.map((day, index) => {
+        const oldDay = oldWeek?.days[index];
+        return {
+          ...day,
+          done: Boolean(oldDay?.done),
+          exercises: day.exercises.map((exercise, row) => {
+            const oldExercise = oldDay?.exercises[row];
+            return sameExercise(exercise, oldExercise) && oldExercise.setsDone
+              ? { ...exercise, setsDone: oldExercise.setsDone }
+              : exercise;
+          }),
+        };
+      }),
     };
   });
   // On affiche la première semaine importée

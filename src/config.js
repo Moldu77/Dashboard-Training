@@ -59,6 +59,9 @@ export const EXERCISE_FIELDS = [
   { key: "comment", label: "Comment", type: "text", placeholder: "Notes…" },
 ];
 
+// Cases « série faite » : au plus 20 cases par exercice (au-delà, la ligne devient illisible)
+export const MAX_SET_BOXES = 20;
+
 // Les 6 types de Nen dans l'ordre de l'hexagone (sens des aiguilles d'une montre,
 // en partant du haut). "divination" = ce que montre le test du verre d'eau.
 export const NEN_TYPES = [
