@@ -1,0 +1,28 @@
+import { getRank } from "../utils/format.js";
+
+// Une jauge : nom, détail, rang (E à S) et barre de progression accessible
+export default function Gauge({ label, percent, detail }) {
+  const rank = getRank(percent);
+  return (
+    <li className={"gauge rank-" + rank}>
+      <div className="gauge-top">
+        <span className="gauge-label">{label}</span>
+        <span className="gauge-value">{detail}</span>
+        <span className="gauge-rank" aria-hidden="true">
+          {rank}
+        </span>
+      </div>
+      <div
+        className="gauge-bar"
+        role="progressbar"
+        aria-label={label}
+        aria-valuemin="0"
+        aria-valuemax="100"
+        aria-valuenow={percent}
+        aria-valuetext={percent + "%, rank " + rank}
+      >
+        <div className="gauge-fill" style={{ width: percent + "%" }} />
+      </div>
+    </li>
+  );
+}

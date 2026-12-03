@@ -1183,3 +1183,24 @@ button:focus-visible,
     top: 16px;
   }
 }
+
+/* ===== Version React / PWA ===== */
+.btn-install {
+  margin-top: 4px;
+}
+
+.storage-error {
+  max-width: 720px;
+  margin: 12px auto 0;
+  text-align: center;
+}
+
+/* Sur téléphone installé : on laisse de la place aux bords arrondis et à l'encoche */
+@supports (padding: env(safe-area-inset-top)) {
+  .site-header {
+    padding-top: calc(18px + env(safe-area-inset-top));
+  }
+  .site-footer {
+    padding-bottom: calc(32px + env(safe-area-inset-bottom));
+  }
+}

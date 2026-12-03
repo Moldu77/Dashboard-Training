@@ -1,0 +1,107 @@
+import { useState } from "react";
+import { NEN_TYPES } from "../config.js";
+import { getAffinity } from "../utils/nen.js";
+
+const WIDTH = 300;
+const HEIGHT = 250;
+const CENTER = { x: 150, y: 122 };
+const RADIUS = 82;
+
+// Position d'un point : angle selon le type (le 1er en haut), distance selon le %
+function pointAt(index, percent) {
+  const angle = (-90 + index * 60) * (Math.PI / 180);
+  const distance = (RADIUS * percent) / 100;
+  return {
+    x: CENTER.x + distance * Math.cos(angle),
+    y: CENTER.y + distance * Math.sin(angle),
+  };
+}
+
+function toPoints(list) {
+  return list.map((point) => point.x.toFixed(1) + "," + point.y.toFixed(1)).join(" ");
+}
+
+// Hexagone du Nen : 6 axes, une forme dorée pour tes scores, infobulle au survol
+export default function NenHexagon({ scores, typeIndex }) {
+  const [hovered, setHovered] = useState(null); // index du type survolé
+  const shape = NEN_TYPES.map((type, index) => pointAt(index, scores[type.id]));
+
+  const tooltipText = (index) => {
+    const type = NEN_TYPES[index];
+    return (
+      type.label + " (" + type.french + "): " + scores[type.id] + "% · efficiency " +
+      getAffinity(index, typeIndex) + "%"
+    );
+  };
+
+  return (
+    <figure className="nen-chart">
+      <svg viewBox={`0 0 ${WIDTH} ${HEIGHT}`} role="img" aria-labelledby="nen-hexagon-title">
+        <title id="nen-hexagon-title">Nen hexagon</title>
+
+        {/* Grille : hexagones à 25, 50, 75 et 100 %, et les 6 axes */}
+        {[25, 50, 75, 100].map((level) => (
+          <polygon
+            key={level}
+            className="nen-grid"
+            points={toPoints(NEN_TYPES.map((type, index) => pointAt(index, level)))}
+          />
+        ))}
+        {NEN_TYPES.map((type, index) => {
+          const end = pointAt(index, 100);
+          return (
+            <line key={type.id} className="nen-grid" x1={CENTER.x} y1={CENTER.y} x2={end.x} y2={end.y} />
+          );
+        })}
+
+        {/* La forme de tes scores */}
+        <polygon className="nen-shape" points={toPoints(shape)} />
+
+        {NEN_TYPES.map((type, index) => {
+          const point = shape[index];
+          const labelPoint = pointAt(index, 122);
+          const anchor =
+            labelPoint.x < CENTER.x - 5 ? "end" : labelPoint.x > CENTER.x + 5 ? "start" : "middle";
+          const isUserType = index === typeIndex;
+
+          return (
+            <g key={type.id}>
+              <circle className="nen-dot" cx={point.x} cy={point.y} r="4" />
+              <text
+                className={"nen-label" + (isUserType ? " is-user-type" : "")}
+                x={labelPoint.x}
+                y={labelPoint.y + (index === 0 ? -4 : index === 3 ? 12 : 4)}
+                textAnchor={anchor}
+              >
+                {(isUserType ? "● " : "") + type.label}
+              </text>
+              {/* Zone de survol plus grande que le point */}
+              <circle
+                className="nen-hit"
+                cx={point.x}
+                cy={point.y}
+                r="14"
+                onMouseEnter={() => setHovered(index)}
+                onMouseLeave={() => setHovered(null)}
+              >
+                <title>{tooltipText(index)}</title>
+              </circle>
+            </g>
+          );
+        })}
+      </svg>
+
+      {hovered !== null && (
+        <div
+          className="nen-tooltip"
+          style={{
+            left: (shape[hovered].x / WIDTH) * 100 + "%",
+            top: (shape[hovered].y / HEIGHT) * 100 + "%",
+          }}
+        >
+          {tooltipText(hovered)}
+        </div>
+      )}
+    </figure>
+  );
+}
