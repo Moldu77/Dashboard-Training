@@ -1072,6 +1072,45 @@ button:focus-visible,
 /* Approche "mobile first" : les règles au-dessus sont pour le téléphone,
    les media queries ci-dessous ajoutent des changements pour les écrans plus larges. */
 
+/* Téléphones (moins de 640px) : carte de profil plus compacte.
+   La photo est affichée en petit (150px), mais l'image enregistrée fait 1080px :
+   sur un écran de téléphone (densité x3, soit ~450 pixels réels), elle reste nette. */
+@media (max-width: 639px) {
+  .card-presentation {
+    max-width: 340px;
+    padding: 14px;
+  }
+
+  .card-photo {
+    width: 150px;
+    margin: 0 auto 16px;
+  }
+
+  .card-photo .card-badge {
+    width: 40px;
+    height: 40px;
+    padding: 4px;
+    border-radius: 12px;
+  }
+
+  .card-photo-placeholder {
+    font-size: 3rem;
+  }
+
+  .card-infos,
+  .card-pr {
+    gap: 8px 14px;
+  }
+
+  .card-presentation h3 {
+    margin: 16px 0 10px;
+  }
+
+  .btn-edit-profile {
+    margin-top: 16px;
+  }
+}
+
 /* Très petits téléphones (moins de 360px) */
 @media (max-width: 359px) {
   .card-infos,
@@ -1079,9 +1118,8 @@ button:focus-visible,
     grid-template-columns: 1fr;
   }
 
-  .card-photo .card-badge {
-    width: 44px;
-    height: 44px;
+  .card-photo {
+    width: 130px;
   }
 
   .modal {
