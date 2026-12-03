@@ -1049,23 +1049,47 @@ button:focus-visible,
   text-align: right;
 }
 
+/* Bouton tout en bas des stats, qui ouvre la modale d'explication du Nen */
 .gauge-help {
+  display: flex;
+  justify-content: center;
   margin-top: 22px;
-  font-size: 0.8rem;
+}
+
+/* Contenu de la modale « How is the Nen calculated? » */
+.nen-help {
+  font-size: 0.9rem;
+  line-height: 1.5;
   color: var(--text-muted);
 }
 
-.gauge-help summary {
-  cursor: pointer;
-  color: var(--text);
+.nen-help h3 {
+  margin: 20px 0 8px;
+  font-size: 0.85rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--gold);
 }
 
-.gauge-help ul {
+.nen-help h3:first-child {
+  margin-top: 0;
+}
+
+.nen-help p {
+  margin: 0 0 8px;
+}
+
+.nen-help ul {
+  margin: 0;
   padding-left: 18px;
 }
 
-.gauge-help li {
+.nen-help li {
   margin: 6px 0;
+}
+
+.nen-help strong {
+  color: var(--text);
 }
 
 /* ===== Responsive ===== */
