@@ -901,6 +901,135 @@ button:focus-visible,
   --gauge-color: #e3c46b;
 }
 
+/* ===== Type d'aura (Nen) ===== */
+.nen-type {
+  margin-top: 14px;
+  text-align: center;
+}
+
+.nen-type-label {
+  margin: 0;
+  font-size: 0.7rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.nen-type-name {
+  margin: 4px 0 2px;
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.nen-type-hint {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.nen-aura {
+  display: inline-block;
+  margin: 10px 0 0;
+  padding: 3px 10px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text);
+  border: 1px solid var(--gold);
+  border-radius: 999px;
+}
+
+.nen-chart {
+  position: relative;
+  margin: 8px 0 0;
+}
+
+.nen-chart svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+/* Grille discrète, forme dorée, contour fin */
+.nen-grid {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.12);
+  stroke-width: 1;
+}
+
+.nen-shape {
+  fill: rgba(227, 196, 107, 0.22);
+  stroke: var(--gold);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+.nen-dot {
+  fill: var(--gold);
+  stroke: var(--card-bg);
+  stroke-width: 2;
+}
+
+.nen-hit {
+  fill: transparent;
+  cursor: help;
+}
+
+.nen-label {
+  font-size: 11px;
+  fill: var(--text-muted);
+}
+
+.nen-label.is-user-type {
+  font-weight: 700;
+  fill: var(--text);
+}
+
+.nen-tooltip {
+  position: absolute;
+  z-index: 2;
+  max-width: 220px;
+  padding: 6px 10px;
+  font-size: 0.75rem;
+  color: var(--text);
+  text-align: left;
+  pointer-events: none;
+  background: #0b0c10;
+  border: 1px solid #444a58;
+  border-radius: 6px;
+  transform: translate(-50%, calc(-100% - 12px));
+}
+
+.nen-type-list {
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.8rem;
+  text-align: left;
+}
+
+.nen-type-list li {
+  display: grid;
+  grid-template-columns: 1fr 48px 64px;
+  gap: 6px;
+  padding: 4px 6px;
+  color: var(--text-muted);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.nen-type-list li.is-user-type {
+  font-weight: 700;
+  color: var(--text);
+  background: rgba(227, 196, 107, 0.1);
+  border-radius: 4px;
+}
+
+.nen-list-score,
+.nen-list-affinity {
+  text-align: right;
+}
+
 .gauge-help {
   margin-top: 22px;
   font-size: 0.8rem;

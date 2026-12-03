@@ -24,7 +24,7 @@ Dashboard Training est une application web pour planifier et suivre ses entraîn
 
 - 🪪 une **carte de profil** inspirée des fiches de personnage (photo, badge de discipline, infos, records)
 - 📅 un **tableau de séances** éditable, semaine par semaine
-- 📊 des **jauges de progression** alimentées par tes records personnels (PR)
+- 📊 des **stats inspirées du Nen** de *Hunter × Hunter* (type d'aura, Ten, Zetsu, Ren, Hatsu), construites sur tes records personnels (PR) et tes séances
 
 > 🚧 **Projet en cours (version 1).** C'est un projet d'apprentissage, et il fait partie de mon portfolio.
 
@@ -46,7 +46,7 @@ Dashboard Training est une application web pour planifier et suivre ses entraîn
 | 🗓️ | Semaines 1 à X : navigation, ajout, copie, suppression | ✅ Fait |
 | 🔄 | Synchronisation d'un programme depuis Google Sheets | ✅ Fait |
 | 📊 | Jauges des mouvements principaux (PR ÷ objectif) | ✅ Fait |
-| 🧬 | Stats de personnage : force, technique, endurance | ✅ Fait |
+| 🧬 | Stats Nen : type d'aura (hexagone), Ten, Zetsu, Ren, Hatsu | ✅ Fait |
 | 📱 | Responsive (téléphone, tablette, ordinateur) | ✅ Fait |
 
 ### 🕹️ Utilisation
@@ -88,14 +88,33 @@ Dashboard Training est une application web pour planifier et suivre ses entraîn
 
 > ⚠️ Les semaines présentes dans le tableur **remplacent** les mêmes semaines du dashboard (une confirmation est demandée lors d'une synchro manuelle). Les autres semaines ne sont pas modifiées. La synchronisation est **en lecture seule** : le dashboard ne modifie jamais le tableur.
 
-### 📐 Calcul des jauges
+### 📐 Calcul des stats (système Nen)
 
-| Jauge | Calcul |
+Les stats s'inspirent du **Nen** de *Hunter × Hunter* (voir la page [Nen du Wiki Hunter x Hunter](https://hunterxhunter.fandom.com/fr/wiki/Nen)). Elles sont calculées sur la **semaine affichée**. Seules les **jauges des mouvements principaux** (PR ÷ objectif, plafonné à 100 %) restent inchangées : elles servent de base au reste.
+
+**Type d'aura (hexagone).** Chaque type correspond à une qualité de ton entraînement. Ton type est ton meilleur score, comme le test du verre d'eau.
+
+| Type | Calcul |
 |---|---|
-| Mouvement principal | PR ÷ objectif (plafonné à 100 %) |
-| Force | Moyenne des jauges des mouvements principaux |
-| Technique | Part des séries de la semaine affichée faites à RPE ≤ 8 |
-| Endurance | Répétitions de la semaine affichée ÷ objectif hebdomadaire (400 par défaut) |
+| Renforcement | Moyenne des jauges des mouvements principaux (ta force brute) |
+| Transformation | Nombre d'exercices différents dans la semaine (40 = 100 %) |
+| Matérialisation | Part des exercices entièrement prévus (séries, reps, charge et RPE) |
+| Spécialisation | Le plus bas des 5 autres scores ; devient ton type seulement s'ils sont tous à 80 % ou plus |
+| Manipulation | Part des séries faites dans la zone de contrôle (RPE 6 à 8) |
+| Émission | Distance courue dans la semaine ÷ objectif (30 km par défaut) |
+
+Comme sur l'hexagone du Nen, ton **efficacité** est de 100 % dans ton type, 80 % dans les deux types voisins, 60 % dans les deux suivants et 40 % dans le type opposé. La Spécialisation reste à 0 % si ce n'est pas ton type.
+
+**Les quatre principes.**
+
+| Principe | Rôle dans le Nen | Calcul |
+|---|---|---|
+| Ten | garder son aura, entretenir le corps | Séances de la semaine ÷ objectif de séances (5 par défaut) |
+| Zetsu | couper son aura, récupérer | (Jours de repos + séances légères à RPE moyen ≤ 6) ÷ 2 |
+| Ren | libérer plus d'aura, intensité | Charge la plus lourde de la semaine sur chaque mouvement principal ÷ ton PR |
+| Hatsu | capacité personnelle | Ta meilleure jauge de mouvement (ton mouvement signature) |
+
+**Niveau d'aura** = moyenne des quatre principes. Les objectifs de séances et de distance se règlent dans **Edit profile**.
 
 Rangs : **E** < 20 % ≤ **D** < 40 % ≤ **C** < 60 % ≤ **B** < 75 % ≤ **A** < 90 % ≤ **S**.
 
@@ -160,7 +179,7 @@ Dashboard Training is a web app to plan and track strength training (streetlifti
 
 - 🪪 a **profile card** inspired by character sheets (photo, discipline badge, info, records)
 - 📅 an editable **session table**, week by week
-- 📊 **progress gauges** driven by your personal records (PRs)
+- 📊 **Nen-inspired stats** from *Hunter × Hunter* (aura type, Ten, Zetsu, Ren, Hatsu), built on your personal records (PRs) and sessions
 
 > 🚧 **Work in progress (version 1).** This is a learning project and part of my portfolio.
 
@@ -177,15 +196,16 @@ Dashboard Training is a web app to plan and track strength training (streetlifti
 | 🗓️ | Weeks 1 to X: navigate, add, copy, delete | ✅ Done |
 | 🔄 | Sync a training program from Google Sheets | ✅ Done |
 | 📊 | Main-lift gauges (PR ÷ goal) | ✅ Done |
-| 🧬 | Character stats: strength, technique, endurance | ✅ Done |
+| 🧬 | Nen stats: aura type (hexagon), Ten, Zetsu, Ren, Hatsu | ✅ Done |
 | 📱 | Responsive (phone, tablet, desktop) | ✅ Done |
 
-### 📐 How the gauges work
+### 📐 How the Nen stats work
 
-- **Main lift**: PR ÷ goal (capped at 100%).
-- **Strength**: average of the main-lift gauges.
-- **Technique**: share of the displayed week's sets done at RPE ≤ 8.
-- **Endurance**: reps of the displayed week ÷ weekly goal (400 by default).
+Stats follow the **Nen** system of *Hunter × Hunter* and are computed on the displayed week. Main-lift gauges (PR ÷ goal) stay as they are and feed the rest.
+
+- **Aura type**: Enhancement (main-lift average), Transmutation (exercise variety), Conjuration (fully planned exercises), Manipulation (sets at RPE 6–8), Emission (running distance ÷ goal), Specialization (lowest of the five others, your type only if all reach 80%). Your type is your best score. Efficiency follows the hexagon: 100% / 80% / 60% / 40%, and 0% for Specialization unless it is your type.
+- **Four principles**: Ten (sessions ÷ goal), Zetsu (rest days + light sessions, 2 = 100%), Ren (heaviest weekly load on each main lift ÷ PR), Hatsu (best main-lift gauge).
+- **Aura level**: average of the four principles.
 
 Ranks go from **E** to **S** (20 / 40 / 60 / 75 / 90 % thresholds).
 

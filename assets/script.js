@@ -84,7 +84,8 @@ function createDefaultProfile() {
     photo: "",
     records: { muscleUp: 10, pullUp: 50, dip: 90, squat: 160 },
     goals: {}, // vide = on utilise les objectifs par défaut de DISCIPLINES
-    enduranceGoal: 400,
+    sessionsGoal: 5, // objectif de séances par semaine (Ten)
+    distanceGoal: 30, // objectif de course par semaine en km (Émission)
   };
 }
 
@@ -262,7 +263,8 @@ function openModal() {
   form.height.value = profile.height || "";
   form.weight.value = profile.weight || "";
   form.discipline.value = profile.discipline || "";
-  form.enduranceGoal.value = profile.enduranceGoal || 400;
+  form.sessionsGoal.value = profile.sessionsGoal || 5;
+  form.distanceGoal.value = profile.distanceGoal || 30;
   inputPicture.value = "";
   formError.textContent = "";
 
@@ -410,7 +412,13 @@ function validateForm() {
   if (form.discipline.value === "") {
     return "Please choose a discipline.";
   }
-  const numberFields = [form.age, form.height, form.weight, form.enduranceGoal];
+  const numberFields = [
+    form.age,
+    form.height,
+    form.weight,
+    form.sessionsGoal,
+    form.distanceGoal,
+  ];
   for (const field of numberFields) {
     if (field.value !== "" && Number(field.value) < 0) {
       return "Age, height, weight and goals cannot be negative.";
@@ -444,7 +452,8 @@ form.addEventListener("submit", (event) => {
     photo: draftPhoto,
     records: draftRecords,
     goals: draftGoals,
-    enduranceGoal: toNumber(form.enduranceGoal.value) || 400,
+    sessionsGoal: toNumber(form.sessionsGoal.value) || 5,
+    distanceGoal: toNumber(form.distanceGoal.value) || 30,
   };
 
   if (!saveProfile()) {
@@ -811,11 +820,423 @@ removeWeekButton.addEventListener("click", () => {
   goToWeek(Math.min(planning.currentWeek, planning.weeks.length - 1));
 });
 
-/* ===== 6. Jauges ===== */
+/* ===== 6. Jauges : stats Nen =====
+   Inspiré du Nen de Hunter x Hunter :
+   - 6 types d'aura placés sur un hexagone. Chaque type correspond à une
+     qualité de l'entraînement. Ton type = ton meilleur score.
+   - Efficacité selon la place sur l'hexagone : 100 % dans ton type,
+     80 % pour les deux voisins, 60 % pour les deux suivants, 40 % pour l'opposé.
+   - Les 4 principes (Ten, Zetsu, Ren, Hatsu) remplacent force/technique/endurance.
+   - Les jauges des mouvements (PR ÷ objectif) ne changent pas.
+   Les stats sont calculées sur la semaine affichée. */
 
-const statsGauges = document.getElementById("stats-gauges");
 const liftsGauges = document.getElementById("lifts-gauges");
-const enduranceGoalText = document.getElementById("endurance-goal-text");
+const principlesGauges = document.getElementById("principles-gauges");
+const nenTypeName = document.getElementById("nen-type-name");
+const nenTypeHint = document.getElementById("nen-type-hint");
+const nenAura = document.getElementById("nen-aura");
+const nenHexagon = document.getElementById("nen-hexagon");
+const nenTooltip = document.getElementById("nen-tooltip");
+const nenTypeList = document.getElementById("nen-type-list");
+
+// Les 6 types dans l'ordre de l'hexagone (sens des aiguilles d'une montre,
+// en partant du haut). "divination" = ce que montre le test du verre d'eau.
+const NEN_TYPES = [
+  {
+    id: "enhancement",
+    label: "Enhancement",
+    french: "Renforcement",
+    divination: "The water level changes: raw power, your lifts lead the way.",
+  },
+  {
+    id: "transmutation",
+    label: "Transmutation",
+    french: "Transformation",
+    divination: "The taste of the water changes: you vary your training a lot.",
+  },
+  {
+    id: "conjuration",
+    label: "Conjuration",
+    french: "Matérialisation",
+    divination: "Impurities appear: your program is precise and well planned.",
+  },
+  {
+    id: "specialization",
+    label: "Specialization",
+    french: "Spécialisation",
+    divination: "Something unique happens: you are strong everywhere.",
+  },
+  {
+    id: "manipulation",
+    label: "Manipulation",
+    french: "Manipulation",
+    divination: "The leaf moves: you control your effort and your pace.",
+  },
+  {
+    id: "emission",
+    label: "Emission",
+    french: "Émission",
+    divination: "The color of the water changes: your aura goes far, like your runs.",
+  },
+];
+
+// Mots-clés pour reconnaître les mouvements principaux dans les noms d'exercices
+const MOVEMENT_KEYWORDS = {
+  muscleUp: ["muscle-up", "muscle up", "muscleup"],
+  pullUp: ["traction", "pull-up", "pull up", "pullup", "chin-up"],
+  dip: ["dip"],
+  squat: ["squat"],
+  bench: ["bench", "developpe couche"],
+  deadlift: ["deadlift", "souleve de terre"],
+  ohp: ["overhead press", "developpe militaire", "ohp"],
+};
+
+// Les mots qui montrent qu'un exercice n'est PAS le mouvement principal
+const MOVEMENT_EXCLUSIONS = ["poids du corps", "technique", "bulgare", "jump"];
+
+// Efficacité d'un type selon sa distance avec ton type sur l'hexagone
+function getAffinity(typeIndex, userTypeIndex) {
+  const specialization = 3;
+  if (typeIndex === specialization && userTypeIndex !== specialization) {
+    return 0; // la Spécialisation est réservée aux spécialistes
+  }
+  const gap = Math.abs(typeIndex - userTypeIndex);
+  const distance = Math.min(gap, 6 - gap); // 0, 1, 2 ou 3 cases d'écart
+  return [100, 80, 60, 40][distance];
+}
+
+// "6-7" -> 6.5, "8" -> 8, "" -> null
+function readRpe(value) {
+  const numbers = String(value)
+    .replace(",", ".")
+    .match(/\d+(\.\d+)?/g);
+  if (!numbers) {
+    return null;
+  }
+  let sum = 0;
+  numbers.forEach((number) => {
+    sum += parseFloat(number);
+  });
+  return sum / numbers.length;
+}
+
+// Distance en km d'une case « Reps » : "5 km" -> 5, "400 m" -> 0.4, "8-10" -> 0
+function readDistance(value) {
+  const text = String(value).toLowerCase().replace(",", ".");
+  const km = text.match(/(\d+(\.\d+)?)\s*km\b/);
+  if (km) {
+    return parseFloat(km[1]);
+  }
+  const meters = text.match(/(\d+(\.\d+)?)\s*m\b/);
+  return meters ? parseFloat(meters[1]) / 1000 : 0;
+}
+
+// Le mouvement principal correspondant à un nom d'exercice (ou "")
+function findMovement(exerciseName) {
+  const name = normalize(exerciseName);
+  if (MOVEMENT_EXCLUSIONS.some((word) => name.includes(word))) {
+    return "";
+  }
+  for (const id in MOVEMENT_KEYWORDS) {
+    if (MOVEMENT_KEYWORDS[id].some((word) => name.includes(word))) {
+      return id;
+    }
+  }
+  return "";
+}
+
+// Calcule toutes les stats Nen pour une semaine
+function computeNenStats(week) {
+  const discipline = getDiscipline();
+
+  // Jauges des mouvements (PR ÷ objectif) : la base qui ne change pas
+  const lifts = discipline.movements.map((movement) => {
+    const record = toNumber(profile.records[movement.id]);
+    return {
+      movement: movement,
+      record: record,
+      percent: toPercent(record, getGoal(movement)),
+    };
+  });
+
+  // On parcourt la semaine une seule fois pour tout compter
+  let sessions = 0;
+  let restDays = 0;
+  let lightSessions = 0;
+  let distance = 0;
+  let exercises = 0;
+  let planned = 0;
+  let setsWithRpe = 0;
+  let controlledSets = 0;
+  const names = {};
+  const heaviest = {}; // charge la plus lourde de la semaine par mouvement
+
+  week.days.forEach((day) => {
+    if (day.exercises.length === 0) {
+      restDays++;
+      return;
+    }
+    sessions++;
+    let rpeSum = 0;
+    let rpeCount = 0;
+
+    day.exercises.forEach((exercise) => {
+      const sets = toNumber(exercise.sets) || 1;
+      const rpe = readRpe(exercise.rpe);
+      const hasLoad = exercise.load !== "" && exercise.load !== null;
+      exercises++;
+      names[normalize(String(exercise.name).replace("★", ""))] = true;
+      distance += sets * readDistance(exercise.reps);
+
+      if (exercise.sets !== "" && exercise.reps !== "" && hasLoad && rpe !== null) {
+        planned++;
+      }
+      if (rpe !== null) {
+        rpeSum += rpe;
+        rpeCount++;
+        setsWithRpe += sets;
+        if (rpe >= 6 && rpe <= 8) {
+          controlledSets += sets;
+        }
+      }
+
+      const movementId = findMovement(exercise.name);
+      if (movementId && hasLoad) {
+        heaviest[movementId] = Math.max(heaviest[movementId] || 0, toNumber(exercise.load));
+      }
+    });
+
+    if (rpeCount > 0 && rpeSum / rpeCount <= 6) {
+      lightSessions++;
+    }
+  });
+
+  // --- Les 6 types d'aura (scores sur 100)
+  let liftSum = 0;
+  lifts.forEach((lift) => {
+    liftSum += lift.percent;
+  });
+  const distanceGoal = toNumber(profile.distanceGoal) || 30;
+  const scores = {
+    enhancement: lifts.length ? Math.round(liftSum / lifts.length) : 0,
+    transmutation: toPercent(Object.keys(names).length, 40),
+    conjuration: toPercent(planned, exercises),
+    manipulation: toPercent(controlledSets, setsWithRpe),
+    emission: toPercent(distance, distanceGoal),
+  };
+  const fiveScores = Object.values(scores);
+  scores.specialization = Math.min(...fiveScores);
+
+  // Ton type : Spécialisation si les 5 autres sont à 80 % ou plus,
+  // sinon le meilleur score (en cas d'égalité, l'ordre de l'hexagone décide)
+  let typeIndex = 0;
+  if (scores.specialization >= 80) {
+    typeIndex = 3;
+  } else {
+    NEN_TYPES.forEach((type, index) => {
+      if (index !== 3 && scores[type.id] > scores[NEN_TYPES[typeIndex].id]) {
+        typeIndex = index;
+      }
+    });
+  }
+
+  // --- Les 4 principes
+  const sessionsGoal = toNumber(profile.sessionsGoal) || 5;
+  const recovery = restDays + lightSessions;
+
+  // Ren : charge la plus lourde de la semaine ÷ PR, pour chaque mouvement avec un PR
+  const withRecord = lifts.filter((lift) => lift.record > 0);
+  let renSum = 0;
+  withRecord.forEach((lift) => {
+    renSum += toPercent(heaviest[lift.movement.id] || 0, lift.record);
+  });
+
+  // Hatsu : ton meilleur mouvement (ta technique signature)
+  let best = lifts[0];
+  lifts.forEach((lift) => {
+    if (lift.percent > best.percent) {
+      best = lift;
+    }
+  });
+
+  const principles = {
+    ten: toPercent(sessions, sessionsGoal),
+    zetsu: toPercent(recovery, 2),
+    ren: withRecord.length ? Math.round(renSum / withRecord.length) : 0,
+    hatsu: best ? best.percent : 0,
+  };
+  const aura = Math.round(
+    (principles.ten + principles.zetsu + principles.ren + principles.hatsu) / 4
+  );
+
+  return {
+    lifts,
+    scores,
+    typeIndex,
+    principles,
+    aura,
+    details: {
+      sessions,
+      sessionsGoal,
+      recovery,
+      restDays,
+      lightSessions,
+      distance,
+      distanceGoal,
+      heaviest,
+      best,
+    },
+  };
+}
+
+// Dessine l'hexagone du Nen (SVG) : 6 axes, une forme pour tes scores
+function renderNenHexagon(stats) {
+  const center = { x: 150, y: 122 };
+  const radius = 82;
+  const svgNS = "http://www.w3.org/2000/svg";
+
+  // Position d'un point : angle selon le type (le 1er en haut), distance selon le %
+  const pointAt = (index, percent) => {
+    const angle = (-90 + index * 60) * (Math.PI / 180);
+    const distance = (radius * percent) / 100;
+    return {
+      x: center.x + distance * Math.cos(angle),
+      y: center.y + distance * Math.sin(angle),
+    };
+  };
+  const toPoints = (list) => list.map((point) => point.x.toFixed(1) + "," + point.y.toFixed(1)).join(" ");
+
+  const create = (tag, attributes) => {
+    const element = document.createElementNS(svgNS, tag);
+    for (const name in attributes) {
+      element.setAttribute(name, attributes[name]);
+    }
+    return element;
+  };
+
+  // On vide le dessin (sauf le <title>)
+  nenHexagon.querySelectorAll(":scope > :not(title)").forEach((element) => element.remove());
+
+  // Grille : hexagones à 25, 50, 75 et 100 %, et les 6 axes
+  [25, 50, 75, 100].forEach((level) => {
+    const ring = NEN_TYPES.map((type, index) => pointAt(index, level));
+    nenHexagon.appendChild(create("polygon", { points: toPoints(ring), class: "nen-grid" }));
+  });
+  NEN_TYPES.forEach((type, index) => {
+    const end = pointAt(index, 100);
+    nenHexagon.appendChild(
+      create("line", { x1: center.x, y1: center.y, x2: end.x, y2: end.y, class: "nen-grid" })
+    );
+  });
+
+  // La forme de tes scores
+  const shape = NEN_TYPES.map((type, index) => pointAt(index, stats.scores[type.id]));
+  nenHexagon.appendChild(create("polygon", { points: toPoints(shape), class: "nen-shape" }));
+
+  NEN_TYPES.forEach((type, index) => {
+    const score = stats.scores[type.id];
+    const affinity = getAffinity(index, stats.typeIndex);
+    const isUserType = index === stats.typeIndex;
+
+    // Point sur l'axe
+    const point = shape[index];
+    nenHexagon.appendChild(
+      create("circle", { cx: point.x, cy: point.y, r: 4, class: "nen-dot" })
+    );
+
+    // Nom du type au bout de l'axe
+    const labelPoint = pointAt(index, 122);
+    const anchor = labelPoint.x < center.x - 5 ? "end" : labelPoint.x > center.x + 5 ? "start" : "middle";
+    const label = create("text", {
+      x: labelPoint.x,
+      y: labelPoint.y + (index === 0 ? -4 : index === 3 ? 12 : 4),
+      "text-anchor": anchor,
+      class: "nen-label" + (isUserType ? " is-user-type" : ""),
+    });
+    label.textContent = (isUserType ? "● " : "") + type.label;
+    nenHexagon.appendChild(label);
+
+    // Zone de survol plus grande que le point, avec infobulle
+    const hit = create("circle", { cx: point.x, cy: point.y, r: 14, class: "nen-hit" });
+    const text =
+      type.label + " (" + type.french + "): " + score + "% · efficiency " + affinity + "%";
+    const title = create("title", {});
+    title.textContent = text;
+    hit.appendChild(title);
+    hit.addEventListener("mouseenter", () => {
+      nenTooltip.textContent = text;
+      nenTooltip.hidden = false;
+      nenTooltip.style.left = (point.x / 300) * 100 + "%";
+      nenTooltip.style.top = (point.y / 250) * 100 + "%";
+    });
+    hit.addEventListener("mouseleave", () => {
+      nenTooltip.hidden = true;
+    });
+    nenHexagon.appendChild(hit);
+  });
+}
+
+function renderGauges() {
+  const stats = computeNenStats(getCurrentWeek());
+  const userType = NEN_TYPES[stats.typeIndex];
+  const details = stats.details;
+
+  // Type d'aura
+  nenTypeName.textContent = userType.label + " · " + userType.french;
+  nenTypeHint.textContent = userType.divination;
+  nenAura.textContent = "Aura level " + stats.aura + " · rank " + getRank(stats.aura);
+
+  renderNenHexagon(stats);
+
+  // Liste des 6 types (score de la semaine + efficacité selon l'hexagone)
+  nenTypeList.innerHTML = "";
+  NEN_TYPES.forEach((type, index) => {
+    const li = document.createElement("li");
+    if (index === stats.typeIndex) {
+      li.className = "is-user-type";
+    }
+    li.innerHTML =
+      '<span class="nen-list-name"></span>' +
+      '<span class="nen-list-score"></span>' +
+      '<span class="nen-list-affinity"></span>';
+    li.querySelector(".nen-list-name").textContent = type.label;
+    li.querySelector(".nen-list-score").textContent = stats.scores[type.id] + "%";
+    li.querySelector(".nen-list-affinity").textContent =
+      "eff. " + getAffinity(index, stats.typeIndex) + "%";
+    nenTypeList.appendChild(li);
+  });
+
+  // Les 4 principes
+  const best = details.best;
+  principlesGauges.innerHTML = "";
+  principlesGauges.append(
+    createGauge(
+      "Ten",
+      stats.principles.ten,
+      plural(details.sessions, "session") + " / " + details.sessionsGoal
+    ),
+    createGauge(
+      "Zetsu",
+      stats.principles.zetsu,
+      plural(details.restDays, "rest day") + " + " + details.lightSessions + " light"
+    ),
+    createGauge("Ren", stats.principles.ren, stats.principles.ren + "% of your PRs"),
+    createGauge(
+      "Hatsu",
+      stats.principles.hatsu,
+      best ? best.movement.label + " · " + best.percent + "%" : "—"
+    )
+  );
+
+  // Jauges des mouvements principaux : PR ÷ objectif (inchangées)
+  liftsGauges.innerHTML = "";
+  stats.lifts.forEach((lift) => {
+    const goal = getGoal(lift.movement);
+    const detail =
+      formatRecord(lift.movement, lift.record) + " / " + formatRecord(lift.movement, goal);
+    liftsGauges.appendChild(createGauge(lift.movement.label, lift.percent, detail));
+  });
+}
 
 // Rang façon jeu vidéo selon le pourcentage
 function getRank(percent) {
@@ -862,42 +1283,6 @@ function createGauge(label, percent, detail) {
 
   li.append(top, bar);
   return li;
-}
-
-function renderGauges() {
-  const discipline = getDiscipline();
-
-  // Jauges des mouvements principaux : PR ÷ objectif
-  liftsGauges.innerHTML = "";
-  const liftPercents = discipline.movements.map((movement) => {
-    const record = toNumber(profile.records[movement.id]);
-    const goal = getGoal(movement);
-    const percent = toPercent(record, goal);
-    const detail =
-      formatRecord(movement, record) + " / " + formatRecord(movement, goal);
-    liftsGauges.appendChild(createGauge(movement.label, percent, detail));
-    return percent;
-  });
-
-  // Stats de personnage
-  const totals = getWeekTotals(getCurrentWeek());
-  const enduranceGoal = toNumber(profile.enduranceGoal) || 400;
-
-  let sumOfLifts = 0;
-  liftPercents.forEach((percent) => {
-    sumOfLifts += percent;
-  });
-  const strength = liftPercents.length ? Math.round(sumOfLifts / liftPercents.length) : 0;
-  const technique = toPercent(totals.controlledSets, totals.setsWithRpe);
-  const endurance = toPercent(totals.reps, enduranceGoal);
-
-  statsGauges.innerHTML = "";
-  statsGauges.append(
-    createGauge("Strength", strength, strength + "%"),
-    createGauge("Technique", technique, technique + "%"),
-    createGauge("Endurance", endurance, totals.reps + " / " + enduranceGoal + " reps")
-  );
-  enduranceGoalText.textContent = enduranceGoal;
 }
 
 /* ===== 7. Synchronisation Google Sheets =====

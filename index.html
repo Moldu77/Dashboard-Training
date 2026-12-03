@@ -158,27 +158,91 @@
         <section id="gauges" class="panel gauges" aria-labelledby="gauges-title">
           <h2 id="gauges-title">Hunter stats</h2>
 
-          <h3>Character</h3>
-          <ul class="gauge-list" id="stats-gauges"></ul>
+          <!-- Type d'aura : hexagone des 6 types de Nen -->
+          <div class="nen-type">
+            <p class="nen-type-label">Aura type</p>
+            <p class="nen-type-name" id="nen-type-name"></p>
+            <p class="nen-type-hint" id="nen-type-hint"></p>
+            <p class="nen-aura" id="nen-aura"></p>
+
+            <figure class="nen-chart">
+              <svg
+                id="nen-hexagon"
+                viewBox="0 0 300 250"
+                role="img"
+                aria-labelledby="nen-hexagon-title"
+              >
+                <title id="nen-hexagon-title">Nen hexagon</title>
+              </svg>
+              <div class="nen-tooltip" id="nen-tooltip" hidden></div>
+            </figure>
+
+            <!-- Même données que l'hexagone, en liste (lisible sans le graphique) -->
+            <ul class="nen-type-list" id="nen-type-list"></ul>
+          </div>
+
+          <h3>The four principles</h3>
+          <ul class="gauge-list" id="principles-gauges"></ul>
 
           <h3>Main lifts <span class="gauge-hint">(PR / goal)</span></h3>
           <ul class="gauge-list" id="lifts-gauges"></ul>
 
           <details class="gauge-help">
-            <summary>How are the stats calculated?</summary>
+            <summary>How are the Nen stats calculated?</summary>
+            <p>
+              Each aura type matches a quality of your training. Your type is
+              the highest one. Like in the Nen hexagon, you are 100&nbsp;%
+              efficient in your type, 80&nbsp;% in the two next to it,
+              60&nbsp;% in the two after and 40&nbsp;% in the opposite one.
+              Specialization stays at 0&nbsp;% unless it is your type.
+            </p>
             <ul>
               <li>
-                <strong>Strength</strong>: average of your main lift gauges
+                <strong>Enhancement</strong>: average of your main lift gauges
                 (PR&nbsp;÷&nbsp;goal).
               </li>
               <li>
-                <strong>Technique</strong>: share of the sets of the current
-                week done with control (RPE&nbsp;≤&nbsp;8).
+                <strong>Emission</strong>: running distance of the week ÷ your
+                weekly distance goal.
               </li>
               <li>
-                <strong>Endurance</strong>: reps of the current week compared
-                to the weekly goal (<span id="endurance-goal-text"></span>
-                reps).
+                <strong>Transmutation</strong>: number of different exercises in
+                the week (40 = 100&nbsp;%).
+              </li>
+              <li>
+                <strong>Conjuration</strong>: share of exercises fully planned
+                (sets, reps, load and RPE).
+              </li>
+              <li>
+                <strong>Manipulation</strong>: share of sets done in the control
+                zone (RPE 6 to 8).
+              </li>
+              <li>
+                <strong>Specialization</strong>: your lowest score among the
+                five others. It becomes your type only if all five reach
+                80&nbsp;%.
+              </li>
+            </ul>
+            <ul>
+              <li>
+                <strong>Ten</strong> (keep the aura, regularity): sessions of
+                the week ÷ your weekly sessions goal.
+              </li>
+              <li>
+                <strong>Zetsu</strong> (cut the aura, recovery): rest days +
+                light sessions (average RPE&nbsp;≤&nbsp;6), 2 per week =
+                100&nbsp;%.
+              </li>
+              <li>
+                <strong>Ren</strong> (release the aura, intensity): heaviest
+                load of the week on each main lift ÷ your PR.
+              </li>
+              <li>
+                <strong>Hatsu</strong> (personal ability): your best main lift
+                gauge, your signature move.
+              </li>
+              <li>
+                <strong>Aura level</strong>: average of the four principles.
               </li>
             </ul>
           </details>
@@ -253,13 +317,23 @@
               <div id="records-fields"></div>
             </fieldset>
 
-            <label for="endurance-goal">Weekly reps goal (endurance)</label>
+            <label for="sessions-goal">Sessions per week goal (Ten)</label>
             <input
               type="number"
-              id="endurance-goal"
-              name="enduranceGoal"
+              id="sessions-goal"
+              name="sessionsGoal"
               min="1"
+              max="14"
               step="1"
+            />
+
+            <label for="distance-goal">Weekly running distance goal, km (Emission)</label>
+            <input
+              type="number"
+              id="distance-goal"
+              name="distanceGoal"
+              min="1"
+              step="0.5"
             />
 
             <p class="form-error" id="form-error" role="alert"></p>
