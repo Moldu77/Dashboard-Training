@@ -58,7 +58,9 @@ Dashboard Training est une application web pour planifier et suivre ses entraîn
 
 ### 🔄 Synchroniser un programme Google Sheets
 
-1. Crée un tableur Google Sheets et importe le modèle [`assets/template-program.csv`](assets/template-program.csv) (*Fichier → Importer*), ou recopie sa première ligne :
+1. Écris ton programme dans Google Sheets. Deux formats sont reconnus.
+
+   **Format A : un seul tableau.** Importe le modèle [`assets/template-program.csv`](assets/template-program.csv) (*Fichier → Importer*), ou recopie sa première ligne :
 
    | Week | Day | Session | Exercise | Sets | Reps | Load | RPE | Comment |
    |---|---|---|---|---|---|---|---|---|
@@ -67,8 +69,21 @@ Dashboard Training est une application web pour planifier et suivre ses entraîn
    - **Obligatoires** : `Week` (1 à 52), `Day` (`Monday`, `Lundi`, `Mon`, `Lun` ou 1 à 7), `Exercise`.
    - Les titres de colonnes français marchent aussi : `Semaine`, `Jour`, `Séance`, `Exercice`, `Séries`, `Répétitions`, `Charge`, `RPE`, `Commentaire`.
    - Une ligne sans exercice sert seulement à nommer la séance du jour.
+
+   **Format B : un onglet par semaine.** Les onglets s'appellent `S1`, `S2`… (ou `Semaine 1`, `W1`…), et le numéro de l'onglet donne la semaine. Dans chaque onglet :
+
+   | | | | | | | | | |
+   |---|---|---|---|---|---|---|---|---|
+   | **Lundi — Upper tirage** | | | | | | | | |
+   | Exercice | Series | Repetitions | Charge | RPE | Repos | Reel | Reps min | Variante |
+   | ★ Traction lestee | 4 | 6 | 30 kg | 6-7 | 3 min | 30 kg | 5 | Dead-stop |
+
+   - Une ligne qui commence par un jour (`Lundi — …`) ouvre la séance de ce jour, et le texte après le tiret devient le nom de la séance.
+   - La ligne `Exercice, Series, Repetitions…` donne l'ordre des colonnes.
+   - Les colonnes `Repos`, `Reel` (charge réellement faite), `Reps min` et `Variante` sont regroupées dans le commentaire de l'exercice.
+   - Les autres onglets (sommaire, repères…) et les lignes de notes sont ignorés.
 2. Partage le tableur : *Partager → Tous les utilisateurs disposant du lien → Lecteur*.
-3. Dans le dashboard, clique sur le bouton vert **Import from Google Sheets** (au-dessus du tableau de séances), colle le lien et clique sur **Import**. L'onglet affiché dans le lien (`#gid=…`) est celui qui est lu.
+3. Dans le dashboard, clique sur le bouton vert **Import from Google Sheets** (au-dessus du tableau de séances), colle le lien et clique sur **Import**. En format A, l'onglet affiché dans le lien (`#gid=…`) est celui qui est lu. En format B, tous les onglets de semaine sont lus.
 4. Ensuite, un seul clic sur **Import from Google Sheets** suffit pour recharger le programme. **Change sheet** permet de changer de tableur, et **Import automatically when the page opens** importe le programme à chaque ouverture.
 
 > ⚠️ Les semaines présentes dans le tableur **remplacent** les mêmes semaines du dashboard (une confirmation est demandée lors d'une synchro manuelle). Les autres semaines ne sont pas modifiées. La synchronisation est **en lecture seule** : le dashboard ne modifie jamais le tableur.
@@ -179,6 +194,8 @@ Ranks go from **E** to **S** (20 / 40 / 60 / 75 / 90 % thresholds).
 1. Create a Google Sheet from [`assets/template-program.csv`](assets/template-program.csv) (*File → Import*). Columns: `Week`, `Day`, `Session`, `Exercise`, `Sets`, `Reps`, `Load`, `RPE`, `Comment` (French headers work too).
 2. Share it with *Anyone with the link → Viewer*.
 3. In the dashboard, click the green **Import from Google Sheets** button (above the session table), paste the link and click **Import**. Next time, one click on the button re-imports the program; **Change sheet** lets you pick another sheet.
+
+Two layouts are supported: one table with `Week` and `Day` columns, or one tab per week (`S1`, `S2`…) where a row like `Lundi — Push` starts each day, followed by an `Exercice, Series, Repetitions…` header row.
 
 Weeks found in the sheet replace the same weeks in the dashboard; other weeks are kept. The sync is read-only: the dashboard never writes to the sheet.
 

@@ -60,9 +60,9 @@ const DAYS = [
 const EXERCISE_FIELDS = [
   { key: "name", label: "Exercise", type: "text", placeholder: "Pull-up" },
   { key: "sets", label: "Sets", type: "number", min: 0, step: 1 },
-  { key: "reps", label: "Reps", type: "number", min: 0, step: 1 },
+  { key: "reps", label: "Reps", type: "text", placeholder: "8-10" },
   { key: "load", label: "Load (kg)", type: "number", step: 0.5 },
-  { key: "rpe", label: "RPE", type: "number", min: 1, max: 10, step: 0.5 },
+  { key: "rpe", label: "RPE", type: "text", placeholder: "7" },
   { key: "comment", label: "Comment", type: "text", placeholder: "Notes…" },
 ];
 
@@ -661,6 +661,16 @@ function createExerciseTable(day, dayIndex) {
   return wrapper;
 }
 
+// Nombre de répétitions d'une case « Reps » :
+// "8-10" -> 8 (bas de la fourchette), "5 km" ou "30-45 s" -> 0 (distance ou durée)
+function countReps(value) {
+  const text = String(value).toLowerCase();
+  if (/\d\s*(km|m|min|s|sec|h)\b/.test(text)) {
+    return 0;
+  }
+  return toNumber(text);
+}
+
 // Résumé chiffré de la semaine affichée
 function getWeekTotals(week) {
   let sessions = 0;
@@ -676,7 +686,7 @@ function getWeekTotals(week) {
     }
     day.exercises.forEach((exercise) => {
       const exerciseSets = toNumber(exercise.sets);
-      const exerciseReps = exerciseSets * toNumber(exercise.reps);
+      const exerciseReps = exerciseSets * countReps(exercise.reps);
       sets += exerciseSets;
       reps += exerciseReps;
       tonnage += exerciseReps * toNumber(exercise.load);
@@ -926,7 +936,20 @@ const COLUMN_ALIASES = {
   reps: ["reps", "repetitions", "rep", "repetition"],
   load: ["load", "charge", "load (kg)", "charge (kg)", "kg", "poids"],
   rpe: ["rpe"],
-  comment: ["comment", "comments", "commentaire", "commentaires", "notes", "note"],
+  comment: [
+    "comment",
+    "comments",
+    "commentaire",
+    "commentaires",
+    "notes",
+    "note",
+    "variante",
+    "variant",
+    "point faible variante",
+  ],
+  rest: ["rest", "repos", "recup", "recuperation"],
+  actual: ["actual", "reel", "charge reelle", "done"],
+  minReps: ["reps min", "min reps"],
 };
 
 // Noms de jours acceptés : lundi = 0 … dimanche = 6
@@ -949,23 +972,77 @@ function normalize(text) {
     .replace(/[̀-ͯ]/g, "");
 }
 
-// Transforme le lien collé en lien de téléchargement CSV.
-// Renvoie "" si le lien n'est pas utilisable.
-function buildCsvUrl(link) {
+// Lit le lien collé. Renvoie :
+// - { id, gid } pour un lien Google Sheets (gid = onglet affiché, ou "" si absent)
+// - { csv } pour un lien direct vers un fichier .csv
+// - null si le lien n'est pas utilisable
+function parseSheetLink(link) {
   const match = link.match(/docs\.google\.com\/spreadsheets\/d\/([a-zA-Z0-9_-]+)/);
   if (match && match[1] !== "e") {
     const gidMatch = link.match(/[#&?]gid=(\d+)/);
-    const gid = gidMatch ? gidMatch[1] : "0";
-    return (
-      "https://docs.google.com/spreadsheets/d/" + match[1] +
-      "/gviz/tq?tqx=out:csv&headers=1&gid=" + gid
-    );
+    return { id: match[1], gid: gidMatch ? gidMatch[1] : "" };
   }
-  // Un lien direct vers un fichier .csv fonctionne aussi
   if (/^https?:\/\/.+\.csv(\?.*)?$/i.test(link) || /^[\w./-]+\.csv$/i.test(link)) {
-    return link;
+    return { csv: link };
   }
-  return "";
+  return null;
+}
+
+// Adresse de téléchargement d'un onglet en CSV (sans gid = premier onglet)
+function sheetCsvUrl(id, gid) {
+  return (
+    "https://docs.google.com/spreadsheets/d/" + id + "/export?format=csv" +
+    (gid ? "&gid=" + gid : "")
+  );
+}
+
+// Télécharge un texte CSV. Une page HTML à la place = tableur non partagé.
+function fetchCsv(url) {
+  return fetch(url)
+    .then((response) => {
+      if (!response.ok) {
+        throw new Error("http");
+      }
+      return response.text();
+    })
+    .then((text) => {
+      if (text.trim().startsWith("<")) {
+        throw new Error("private");
+      }
+      return text;
+    });
+}
+
+// Liste les onglets du tableur : [{ name: "S5", gid: "316196660" }, …]
+// (lue dans la page « htmlview » de Google). En cas d'échec : liste vide.
+function fetchTabs(id) {
+  return fetch("https://docs.google.com/spreadsheets/d/" + id + "/htmlview")
+    .then((response) => (response.ok ? response.text() : ""))
+    .then((html) => {
+      const tabs = [];
+      const regex = /\{name: "((?:[^"\\]|\\.)*)", pageUrl: "[^"]*", gid: "(\d+)"/g;
+      let found = regex.exec(html);
+      while (found) {
+        let name = found[1];
+        try {
+          // Les noms sont écrits comme en JavaScript (\x27, \u00e9…)
+          name = JSON.parse('"' + name.replace(/\\x/g, "\\u00") + '"');
+        } catch (error) {
+          // on garde le nom tel quel
+        }
+        tabs.push({ name: name, gid: found[2] });
+        found = regex.exec(html);
+      }
+      return tabs;
+    })
+    .catch(() => []);
+}
+
+// Numéro de semaine d'après le nom d'un onglet : "S5", "Semaine 12", "W3"… sinon 0
+function weekNumberFromTabName(name) {
+  const match = normalize(name).match(/^(s|w|sem|semaine|week|wk)\s*-?\s*(\d{1,2})$/);
+  const number = match ? parseInt(match[2], 10) : 0;
+  return number >= 1 && number <= 52 ? number : 0;
 }
 
 // Découpe un texte CSV en tableau de lignes, chaque ligne étant un tableau de cases.
@@ -1049,6 +1126,43 @@ function parseSheetNumber(value) {
   return isNaN(number) ? "" : number;
 }
 
+// "7,5" -> 7.5, "8" -> 8, "8-10" ou "5 km" -> gardé tel quel, "-" -> ""
+function parseSheetValue(value) {
+  const text = String(value).trim();
+  if (text === "" || text === "-") {
+    return "";
+  }
+  if (/^[+-]?\d+([.,]\d+)?$/.test(text)) {
+    return parseFloat(text.replace(",", "."));
+  }
+  return text;
+}
+
+// Commentaire = variante / commentaire + repos + charge réellement faite
+function buildComment(read) {
+  const parts = [];
+  if (read("comment")) parts.push(read("comment"));
+  if (read("rest") && read("rest") !== "-") parts.push("Rest " + read("rest"));
+  if (read("actual")) {
+    parts.push(
+      "Done " + read("actual") + (read("minReps") ? " (min reps " + read("minReps") + ")" : "")
+    );
+  }
+  return parts.join(" · ");
+}
+
+// Crée la ligne d'exercice à partir d'une ligne du tableur
+function createExerciseFromSheet(read) {
+  return {
+    name: read("name"),
+    sets: parseSheetNumber(read("sets")),
+    reps: parseSheetValue(read("reps")),
+    load: parseSheetNumber(read("load")),
+    rpe: parseSheetValue(read("rpe")),
+    comment: buildComment(read),
+  };
+}
+
 // Transforme les lignes du tableur en semaines du dashboard.
 // Renvoie { weeks: { 1: semaine, 3: semaine… }, exercises, ignored } ou { error }.
 function sheetToWeeks(rows) {
@@ -1096,14 +1210,7 @@ function sheetToWeeks(rows) {
 
     // Une ligne sans exercice sert seulement à nommer la séance
     if (read("name")) {
-      day.exercises.push({
-        name: read("name"),
-        sets: parseSheetNumber(read("sets")),
-        reps: parseSheetNumber(read("reps")),
-        load: parseSheetNumber(read("load")),
-        rpe: parseSheetNumber(read("rpe")),
-        comment: read("comment"),
-      });
+      day.exercises.push(createExerciseFromSheet(read));
       exercises++;
     }
   }
@@ -1112,6 +1219,56 @@ function sheetToWeeks(rows) {
     return { error: "No valid line found: check the Week and Day columns." };
   }
   return { weeks, exercises, ignored };
+}
+
+// Format « un onglet par semaine » (onglets S1, S2…). Dans chaque onglet :
+//   Lundi — Upper tirage            <- ligne de jour (+ nom de la séance)
+//   Exercice | Series | Repetitions… <- ligne de titres des colonnes
+//   Traction lestee | 4 | 6 | 30 kg… <- exercices
+// Les lignes avant le premier jour (titre, description) sont ignorées.
+function weekTabToWeek(rows) {
+  const week = createEmptyWeek();
+  let columns = null;
+  let day = null;
+  let exercises = 0;
+
+  rows.forEach((cells) => {
+    const first = (cells[0] || "").trim();
+
+    // Ligne de jour : commence par un nom de jour, le reste de la ligne (presque) vide
+    const dayMatch = normalize(first).match(/^([a-z]+)\s*(?:[—–:-]\s*(.*))?$/);
+    const filled = cells.slice(1, -1).filter((value) => value.trim() !== "").length;
+    if (dayMatch && parseDay(dayMatch[1]) !== -1 && filled === 0) {
+      day = week.days[parseDay(dayMatch[1])];
+      // Nom de la séance = ce qui suit le tiret, avec les accents d'origine
+      const separator = first.search(/[—–:-]/);
+      day.title = separator === -1 ? "" : first.slice(separator + 1).trim();
+      return;
+    }
+
+    // Ligne de titres : « Exercice | Series | … »
+    if (COLUMN_ALIASES.name.includes(normalize(first))) {
+      const newColumns = findColumns(cells);
+      // Une case de titre vide garde la colonne connue (ex. « Charge » absente)
+      columns = Object.assign({}, columns, newColumns);
+      return;
+    }
+
+    if (!day || !columns || !first) {
+      return;
+    }
+    const read = (field) =>
+      columns[field] === undefined ? "" : (cells[columns[field]] || "").trim();
+
+    // Une note sans séries ni répétitions n'est pas un exercice
+    if (read("sets") === "" && read("reps") === "") {
+      return;
+    }
+    day.exercises.push(createExerciseFromSheet(read));
+    exercises++;
+  });
+
+  return { week, exercises };
 }
 
 // Remplace les semaines du dashboard par celles du tableur
@@ -1126,6 +1283,8 @@ function mergeWeeks(sheetWeeks) {
   numbers.forEach((number) => {
     planning.weeks[number - 1] = sheetWeeks[number];
   });
+  // On affiche la première semaine importée
+  planning.currentWeek = Math.min(...numbers) - 1;
   savePlanning();
   renderPlanning();
   renderGauges();
@@ -1197,11 +1356,64 @@ function formatWeekList(numbers) {
   return parts.join(", ");
 }
 
+// Lit le programme et renvoie (via une promesse) { weeks, exercises, ignored } ou { error }.
+// 1) On essaie le format « tableau unique » (colonnes Week, Day, Exercise…)
+//    sur l'onglet du lien.
+// 2) Sinon, on cherche des onglets de semaine (S1, S2…) et on les lit tous.
+function readProgram(link) {
+  if (link.csv) {
+    return fetchCsv(link.csv).then((text) => sheetToWeeks(parseCsv(text)));
+  }
+
+  return fetchCsv(sheetCsvUrl(link.id, link.gid)).then((text) => {
+    const flat = sheetToWeeks(parseCsv(text));
+    if (!flat.error) {
+      return flat;
+    }
+
+    return fetchTabs(link.id).then((tabs) => {
+      const weekTabs = tabs.filter((tab) => weekNumberFromTabName(tab.name) > 0);
+      if (weekTabs.length === 0) {
+        return {
+          error:
+            "No program found. Use either columns Week, Day, Exercise… on one tab, " +
+            "or one tab per week named S1, S2… (see the README).",
+        };
+      }
+
+      // On télécharge tous les onglets de semaine en même temps
+      const downloads = weekTabs.map((tab) =>
+        fetchCsv(sheetCsvUrl(link.id, tab.gid)).then((tabText) => ({
+          number: weekNumberFromTabName(tab.name),
+          result: weekTabToWeek(parseCsv(tabText)),
+        }))
+      );
+
+      return Promise.all(downloads).then((list) => {
+        const weeks = {};
+        let exercises = 0;
+        list.forEach((item) => {
+          weeks[item.number] = item.result.week;
+          exercises += item.result.exercises;
+        });
+        if (exercises === 0) {
+          return {
+            error:
+              "Week tabs found, but no exercise was recognized. Each day needs a row " +
+              "like \"Lundi — Push\" followed by a header row \"Exercice, Series, Repetitions…\".",
+          };
+        }
+        return { weeks, exercises, ignored: 0 };
+      });
+    });
+  });
+}
+
 // isAutomatic = true quand la synchro se lance toute seule à l'ouverture :
 // dans ce cas on ne demande pas de confirmation.
 function syncFromSheet(isAutomatic) {
-  const csvUrl = buildCsvUrl(syncSettings.url);
-  if (!csvUrl) {
+  const link = parseSheetLink(syncSettings.url);
+  if (!link) {
     setSyncStatus("This link is not a Google Sheets link.", "error");
     return;
   }
@@ -1209,20 +1421,8 @@ function syncFromSheet(isAutomatic) {
   setSyncStatus("Importing from Google Sheets…", "");
   setSyncLoading(true);
 
-  fetch(csvUrl)
-    .then((response) => {
-      if (!response.ok) {
-        throw new Error("http");
-      }
-      return response.text();
-    })
-    .then((text) => {
-      // Une page HTML au lieu d'un CSV = page de connexion Google (tableur non partagé)
-      if (text.trim().startsWith("<")) {
-        throw new Error("private");
-      }
-
-      const result = sheetToWeeks(parseCsv(text));
+  readProgram(link)
+    .then((result) => {
       if (result.error) {
         setSyncStatus(result.error, "error");
         return;

@@ -783,6 +783,14 @@ button:focus-visible,
   width: 64px;
 }
 
+/* Noms d'exercice souvent longs : on leur réserve plus de place
+   (seulement quand le tableau est affiché en colonnes, à partir de 720px) */
+@media (min-width: 720px) {
+  .exercise-table .col-name {
+    width: 32%;
+  }
+}
+
 .col-load {
   width: 84px;
 }
