@@ -549,6 +549,83 @@ button:focus-visible,
   margin-top: 14px;
 }
 
+/* ===== Synchronisation Google Sheets ===== */
+.sync-panel {
+  margin-top: 14px;
+  padding: 10px 12px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid #444a58;
+  border-radius: 8px;
+}
+
+.sync-panel summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.sync-last {
+  margin-left: 6px;
+  font-size: 0.75rem;
+  font-weight: 400;
+  color: var(--text-muted);
+}
+
+.sync-form {
+  display: flex;
+  flex-direction: column;
+  margin-top: 10px;
+}
+
+.sync-form a {
+  color: var(--gold);
+}
+
+.sync-form > label {
+  margin: 8px 0 4px;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+.sync-form input[type="url"] {
+  padding: 8px 10px;
+  font: inherit;
+  color: var(--text);
+  background: #2c303b;
+  border: 1px solid #444a58;
+  border-radius: 6px;
+}
+
+.sync-form .sync-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+  color: var(--text);
+}
+
+.sync-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+  margin-top: 12px;
+}
+
+.sync-status {
+  min-height: 1.2em;
+  margin: 10px 0 0;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+.sync-status.is-success {
+  color: var(--accent);
+}
+
+.sync-status.is-error {
+  color: #ff7b72;
+}
+
 .week-summary {
   margin: 14px 0;
   padding: 8px 12px;

@@ -882,7 +882,377 @@ function renderGauges() {
   enduranceGoalText.textContent = enduranceGoal;
 }
 
-/* ===== 7. Démarrage ===== */
+/* ===== 7. Synchronisation Google Sheets =====
+   Le tableur est la source du programme : à chaque synchro, les semaines
+   présentes dans le tableur remplacent les mêmes semaines du dashboard.
+   Les autres semaines ne sont pas touchées.
+   Lecture seule : le dashboard lit le tableur, il n'écrit pas dedans. */
+
+const SYNC_KEY = "dashboard-training-sync";
+
+const syncPanel = document.getElementById("sync-panel");
+const syncForm = document.getElementById("sync-form");
+const syncUrlInput = document.getElementById("sync-url");
+const syncOnLoadInput = document.getElementById("sync-on-load");
+const syncNowButton = document.getElementById("sync-now");
+const syncForgetButton = document.getElementById("sync-forget");
+const syncStatus = document.getElementById("sync-status");
+const syncLast = document.getElementById("sync-last");
+
+let syncSettings = loadFromStorage(SYNC_KEY, () => ({
+  url: "",
+  syncOnLoad: false,
+  lastSync: "",
+}));
+
+// Noms de colonnes acceptés (anglais et français), en minuscules et sans accents
+const COLUMN_ALIASES = {
+  week: ["week", "semaine", "sem"],
+  day: ["day", "jour"],
+  title: ["session", "seance", "session name", "nom de la seance"],
+  name: ["exercise", "exercice", "exo"],
+  sets: ["sets", "series", "serie"],
+  reps: ["reps", "repetitions", "rep", "repetition"],
+  load: ["load", "charge", "load (kg)", "charge (kg)", "kg", "poids"],
+  rpe: ["rpe"],
+  comment: ["comment", "comments", "commentaire", "commentaires", "notes", "note"],
+};
+
+// Noms de jours acceptés : lundi = 0 … dimanche = 6
+const DAY_ALIASES = [
+  ["monday", "mon", "lundi", "lun"],
+  ["tuesday", "tue", "mardi", "mar"],
+  ["wednesday", "wed", "mercredi", "mer"],
+  ["thursday", "thu", "jeudi", "jeu"],
+  ["friday", "fri", "vendredi", "ven"],
+  ["saturday", "sat", "samedi", "sam"],
+  ["sunday", "sun", "dimanche", "dim"],
+];
+
+// "Séries " -> "series" : minuscules, sans accents, sans espaces autour
+function normalize(text) {
+  return String(text)
+    .trim()
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[̀-ͯ]/g, "");
+}
+
+// Transforme le lien collé en lien de téléchargement CSV.
+// Renvoie "" si le lien n'est pas utilisable.
+function buildCsvUrl(link) {
+  const match = link.match(/docs\.google\.com\/spreadsheets\/d\/([a-zA-Z0-9_-]+)/);
+  if (match && match[1] !== "e") {
+    const gidMatch = link.match(/[#&?]gid=(\d+)/);
+    const gid = gidMatch ? gidMatch[1] : "0";
+    return (
+      "https://docs.google.com/spreadsheets/d/" + match[1] +
+      "/gviz/tq?tqx=out:csv&headers=1&gid=" + gid
+    );
+  }
+  // Un lien direct vers un fichier .csv fonctionne aussi
+  if (/^https?:\/\/.+\.csv(\?.*)?$/i.test(link) || /^[\w./-]+\.csv$/i.test(link)) {
+    return link;
+  }
+  return "";
+}
+
+// Découpe un texte CSV en tableau de lignes, chaque ligne étant un tableau de cases.
+// Gère les guillemets : "Squat, pause" reste une seule case.
+function parseCsv(text) {
+  // Séparateur : la virgule, ou le point-virgule (export CSV d'Excel en français)
+  const firstLine = text.split("\n")[0];
+  const separator = firstLine.includes(";") && !firstLine.includes(",") ? ";" : ",";
+  const rows = [];
+  let row = [];
+  let cell = "";
+  let inQuotes = false;
+
+  for (let i = 0; i < text.length; i++) {
+    const char = text[i];
+
+    if (inQuotes) {
+      if (char === '"' && text[i + 1] === '"') {
+        cell += '"'; // "" dans une case = un guillemet
+        i++;
+      } else if (char === '"') {
+        inQuotes = false;
+      } else {
+        cell += char;
+      }
+    } else if (char === '"') {
+      inQuotes = true;
+    } else if (char === separator) {
+      row.push(cell);
+      cell = "";
+    } else if (char === "\n" || char === "\r") {
+      if (char === "\r" && text[i + 1] === "\n") i++;
+      row.push(cell);
+      rows.push(row);
+      row = [];
+      cell = "";
+    } else {
+      cell += char;
+    }
+  }
+  if (cell !== "" || row.length > 0) {
+    row.push(cell);
+    rows.push(row);
+  }
+  // On enlève les lignes complètement vides
+  return rows.filter((cells) => cells.some((value) => value.trim() !== ""));
+}
+
+// Trouve, pour chaque champ (week, day…), le numéro de sa colonne
+function findColumns(headerRow) {
+  const columns = {};
+  headerRow.forEach((header, index) => {
+    const key = normalize(header);
+    for (const field in COLUMN_ALIASES) {
+      if (columns[field] === undefined && COLUMN_ALIASES[field].includes(key)) {
+        columns[field] = index;
+      }
+    }
+  });
+  return columns;
+}
+
+function parseDay(value) {
+  const text = normalize(value);
+  const number = parseInt(text, 10);
+  if (number >= 1 && number <= 7) {
+    return number - 1;
+  }
+  for (let i = 0; i < DAY_ALIASES.length; i++) {
+    if (DAY_ALIASES[i].includes(text)) {
+      return i;
+    }
+  }
+  return -1;
+}
+
+// "7,5" -> "7.5", "+10 kg" -> "10", "" -> ""
+function parseSheetNumber(value) {
+  const cleaned = String(value).replace(",", ".").replace(/[^0-9.-]/g, "");
+  const number = parseFloat(cleaned);
+  return isNaN(number) ? "" : number;
+}
+
+// Transforme les lignes du tableur en semaines du dashboard.
+// Renvoie { weeks: { 1: semaine, 3: semaine… }, exercises, ignored } ou { error }.
+function sheetToWeeks(rows) {
+  if (rows.length < 2) {
+    return { error: "The sheet is empty (it needs a header row and at least one line)." };
+  }
+
+  const columns = findColumns(rows[0]);
+  const missing = ["week", "day", "name"].filter((field) => columns[field] === undefined);
+  if (missing.length > 0) {
+    return {
+      error:
+        "Missing column(s): " +
+        missing.join(", ").replace("name", "exercise") +
+        ". Check the first row of your sheet.",
+    };
+  }
+
+  const weeks = {};
+  let exercises = 0;
+  let ignored = 0;
+
+  // On lit les lignes à partir de la 2e (la 1re contient les titres)
+  for (let i = 1; i < rows.length; i++) {
+    const cells = rows[i];
+    const read = (field) =>
+      columns[field] === undefined ? "" : (cells[columns[field]] || "").trim();
+
+    const weekNumber = parseInt(read("week"), 10);
+    const dayIndex = parseDay(read("day"));
+    if (!(weekNumber >= 1 && weekNumber <= 52) || dayIndex === -1) {
+      ignored++;
+      continue;
+    }
+
+    if (!weeks[weekNumber]) {
+      weeks[weekNumber] = createEmptyWeek();
+    }
+    const day = weeks[weekNumber].days[dayIndex];
+
+    // Le nom de séance s'écrit une fois par jour (la 1re valeur trouvée)
+    if (read("title") && !day.title) {
+      day.title = read("title");
+    }
+
+    // Une ligne sans exercice sert seulement à nommer la séance
+    if (read("name")) {
+      day.exercises.push({
+        name: read("name"),
+        sets: parseSheetNumber(read("sets")),
+        reps: parseSheetNumber(read("reps")),
+        load: parseSheetNumber(read("load")),
+        rpe: parseSheetNumber(read("rpe")),
+        comment: read("comment"),
+      });
+      exercises++;
+    }
+  }
+
+  if (Object.keys(weeks).length === 0) {
+    return { error: "No valid line found: check the Week and Day columns." };
+  }
+  return { weeks, exercises, ignored };
+}
+
+// Remplace les semaines du dashboard par celles du tableur
+function mergeWeeks(sheetWeeks) {
+  const numbers = Object.keys(sheetWeeks).map(Number);
+  const highest = Math.max(...numbers);
+
+  // On ajoute des semaines vides si le tableur va plus loin que le dashboard
+  while (planning.weeks.length < highest) {
+    planning.weeks.push(createEmptyWeek());
+  }
+  numbers.forEach((number) => {
+    planning.weeks[number - 1] = sheetWeeks[number];
+  });
+  savePlanning();
+  renderPlanning();
+  renderGauges();
+  return numbers.sort((a, b) => a - b);
+}
+
+function weekHasData(week) {
+  return week.days.some((day) => day.exercises.length > 0 || day.title);
+}
+
+function setSyncStatus(message, type) {
+  syncStatus.textContent = message;
+  syncStatus.classList.toggle("is-success", type === "success");
+  syncStatus.classList.toggle("is-error", type === "error");
+}
+
+function renderSyncSettings() {
+  syncUrlInput.value = syncSettings.url;
+  syncOnLoadInput.checked = syncSettings.syncOnLoad;
+  syncLast.textContent = syncSettings.lastSync
+    ? "· last sync " + new Date(syncSettings.lastSync).toLocaleString()
+    : "";
+}
+
+// "1, 2, 3, 5" -> "1–3, 5" : plus lisible dans les messages
+function formatWeekList(numbers) {
+  const parts = [];
+  let start = numbers[0];
+  for (let i = 1; i <= numbers.length; i++) {
+    if (numbers[i] !== numbers[i - 1] + 1) {
+      const end = numbers[i - 1];
+      parts.push(start === end ? String(start) : start + "–" + end);
+      start = numbers[i];
+    }
+  }
+  return parts.join(", ");
+}
+
+// isAutomatic = true quand la synchro se lance toute seule à l'ouverture :
+// dans ce cas on ne demande pas de confirmation.
+function syncFromSheet(isAutomatic) {
+  const csvUrl = buildCsvUrl(syncSettings.url);
+  if (!csvUrl) {
+    setSyncStatus("This link is not a Google Sheets link.", "error");
+    return;
+  }
+
+  setSyncStatus("Syncing…", "");
+  syncNowButton.disabled = true;
+
+  fetch(csvUrl)
+    .then((response) => {
+      if (!response.ok) {
+        throw new Error("http");
+      }
+      return response.text();
+    })
+    .then((text) => {
+      // Une page HTML au lieu d'un CSV = page de connexion Google (tableur non partagé)
+      if (text.trim().startsWith("<")) {
+        throw new Error("private");
+      }
+
+      const result = sheetToWeeks(parseCsv(text));
+      if (result.error) {
+        setSyncStatus(result.error, "error");
+        return;
+      }
+
+      const numbers = Object.keys(result.weeks).map(Number).sort((a, b) => a - b);
+      const overwritten = numbers.filter(
+        (number) => planning.weeks[number - 1] && weekHasData(planning.weeks[number - 1])
+      );
+      if (
+        !isAutomatic &&
+        overwritten.length > 0 &&
+        !confirm(
+          "Week(s) " + formatWeekList(overwritten) +
+          " will be replaced by the content of the sheet. Continue?"
+        )
+      ) {
+        setSyncStatus("Sync cancelled.", "");
+        return;
+      }
+
+      mergeWeeks(result.weeks);
+      syncSettings.lastSync = new Date().toISOString();
+      saveToStorage(SYNC_KEY, syncSettings);
+      renderSyncSettings();
+
+      let message =
+        "Synced: " + plural(result.exercises, "exercise") +
+        " in week(s) " + formatWeekList(numbers) + ".";
+      if (result.ignored > 0) {
+        message += " " + plural(result.ignored, "line") + " ignored (invalid week or day).";
+      }
+      setSyncStatus(message, "success");
+    })
+    .catch((error) => {
+      console.error("Google Sheets sync failed", error);
+      setSyncStatus(
+        error.message === "http" || error.message === "private" || error instanceof TypeError
+          ? "Cannot read the sheet. Check that it is shared with \"Anyone with the link\" and that you are online."
+          : "Sync failed: " + error.message,
+        "error"
+      );
+    })
+    .finally(() => {
+      syncNowButton.disabled = false;
+    });
+}
+
+syncForm.addEventListener("submit", (event) => {
+  event.preventDefault();
+  const url = syncUrlInput.value.trim();
+  if (!url) {
+    setSyncStatus("Paste the link of your Google Sheets first.", "error");
+    return;
+  }
+  syncSettings.url = url;
+  syncSettings.syncOnLoad = syncOnLoadInput.checked;
+  saveToStorage(SYNC_KEY, syncSettings);
+  syncFromSheet(false);
+});
+
+syncOnLoadInput.addEventListener("change", () => {
+  syncSettings.syncOnLoad = syncOnLoadInput.checked;
+  saveToStorage(SYNC_KEY, syncSettings);
+});
+
+syncForgetButton.addEventListener("click", () => {
+  syncSettings = { url: "", syncOnLoad: false, lastSync: "" };
+  localStorage.removeItem(SYNC_KEY);
+  renderSyncSettings();
+  setSyncStatus("Sheet forgotten. Your sessions are kept.", "");
+});
+
+/* ===== 8. Démarrage ===== */
 
 // Sécurité : si les données sauvegardées sont incomplètes, on les répare
 if (!profile.records) profile.records = {};
@@ -909,3 +1279,9 @@ document.getElementById("reset-data").addEventListener("click", () => {
 renderProfileCard();
 renderPlanning();
 renderGauges();
+renderSyncSettings();
+
+if (syncSettings.url && syncSettings.syncOnLoad) {
+  syncPanel.open = true;
+  syncFromSheet(true);
+}

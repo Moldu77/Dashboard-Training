@@ -130,6 +130,50 @@
             </button>
           </div>
 
+          <!-- Synchronisation avec un programme Google Sheets -->
+          <details class="sync-panel" id="sync-panel">
+            <summary>
+              Google Sheets sync
+              <span class="sync-last" id="sync-last"></span>
+            </summary>
+
+            <form id="sync-form" class="sync-form" novalidate>
+              <p class="form-hint">
+                Share your sheet with <strong>"Anyone with the link"</strong>
+                (Viewer), then paste its link. Columns: Week, Day, Session,
+                Exercise, Sets, Reps, Load, RPE, Comment
+                (<a href="assets/template-program.csv" download
+                  >download the template</a
+                >).
+              </p>
+
+              <label for="sync-url">Google Sheets link</label>
+              <input
+                type="url"
+                id="sync-url"
+                name="syncUrl"
+                placeholder="https://docs.google.com/spreadsheets/d/…/edit#gid=0"
+                required
+              />
+
+              <label class="sync-check">
+                <input type="checkbox" id="sync-on-load" name="syncOnLoad" />
+                Sync automatically when the page opens
+              </label>
+
+              <div class="sync-buttons">
+                <button type="submit" class="btn-secondary" id="sync-now">
+                  Sync now
+                </button>
+                <button type="button" class="btn-link" id="sync-forget">
+                  Forget this sheet
+                </button>
+              </div>
+
+              <p class="sync-status" id="sync-status" role="status"></p>
+            </form>
+          </details>
+
           <p class="week-summary" id="week-summary" aria-live="polite"></p>
 
           <!-- Les 7 jours de la semaine sont générés par JavaScript -->

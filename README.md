@@ -44,6 +44,7 @@ Dashboard Training est une application web pour planifier et suivre ses entraîn
 | 📅 | Tableau de séances éditable (7 jours par semaine) | ✅ Fait |
 | ➕ | Ajout / suppression d'exercices | ✅ Fait |
 | 🗓️ | Semaines 1 à X : navigation, ajout, copie, suppression | ✅ Fait |
+| 🔄 | Synchronisation d'un programme depuis Google Sheets | ✅ Fait |
 | 📊 | Jauges des mouvements principaux (PR ÷ objectif) | ✅ Fait |
 | 🧬 | Stats de personnage : force, technique, endurance | ✅ Fait |
 | 📱 | Responsive (téléphone, tablette, ordinateur) | ✅ Fait |
@@ -54,6 +55,23 @@ Dashboard Training est une application web pour planifier et suivre ses entraîn
 2. Dans **Training sessions**, ajoute des exercices à chaque jour (séries, répétitions, charge, RPE, commentaire). Tout est enregistré automatiquement.
 3. Ajoute des semaines avec **+ Add a week**, ou recopie la semaine précédente avec **Copy previous week**.
 4. Les **jauges** se mettent à jour toutes seules.
+
+### 🔄 Synchroniser un programme Google Sheets
+
+1. Crée un tableur Google Sheets et importe le modèle [`assets/template-program.csv`](assets/template-program.csv) (*Fichier → Importer*), ou recopie sa première ligne :
+
+   | Week | Day | Session | Exercise | Sets | Reps | Load | RPE | Comment |
+   |---|---|---|---|---|---|---|---|---|
+   | 1 | Monday | Pull day | Weighted pull-up | 4 | 5 | 35 | 8 | Full ROM |
+
+   - **Obligatoires** : `Week` (1 à 52), `Day` (`Monday`, `Lundi`, `Mon`, `Lun` ou 1 à 7), `Exercise`.
+   - Les titres de colonnes français marchent aussi : `Semaine`, `Jour`, `Séance`, `Exercice`, `Séries`, `Répétitions`, `Charge`, `RPE`, `Commentaire`.
+   - Une ligne sans exercice sert seulement à nommer la séance du jour.
+2. Partage le tableur : *Partager → Tous les utilisateurs disposant du lien → Lecteur*.
+3. Dans le dashboard, ouvre **Google Sheets sync**, colle le lien et clique sur **Sync now**. L'onglet affiché dans le lien (`#gid=…`) est celui qui est lu.
+4. Coche **Sync automatically when the page opens** pour recharger le programme à chaque ouverture.
+
+> ⚠️ Les semaines présentes dans le tableur **remplacent** les mêmes semaines du dashboard (une confirmation est demandée lors d'une synchro manuelle). Les autres semaines ne sont pas modifiées. La synchronisation est **en lecture seule** : le dashboard ne modifie jamais le tableur.
 
 ### 📐 Calcul des jauges
 
@@ -98,6 +116,7 @@ Dashboard-Training/
 ├── assets/
 │   ├── styles.css
 │   ├── script.js
+│   ├── template-program.csv   # modèle de programme pour Google Sheets
 │   └── icons/        # badges des disciplines (SVG)
 ├── projet-dashboard-entrainement.md   # dossier de briefing
 └── README.md
@@ -107,12 +126,14 @@ Dashboard-Training/
 
 - Les données restent dans **ce navigateur, sur cet ordinateur** (`localStorage`, pas de backend).
 - La photo est réduite à 400 px pour tenir dans le `localStorage`.
+- La synchronisation Google Sheets va dans un seul sens (tableur → dashboard) et demande un tableur **partagé par lien** : toute personne qui a le lien peut le lire.
 
 ### 🔭 Pour plus tard
 
 - Stats quotidiennes (pas, fréquence cardiaque, calories) via des API santé
 - Icônes déblocables grâce à des défis
 - Backend Node.js/Express + base de données pour synchroniser plusieurs appareils
+- Synchronisation dans les deux sens avec Google Sheets (API Google + connexion OAuth)
 
 ---
 
@@ -139,6 +160,7 @@ Dashboard Training is a web app to plan and track strength training (streetlifti
 | 🏷️ | Records and goals per discipline | ✅ Done |
 | 📅 | Editable session table (7 days per week) | ✅ Done |
 | 🗓️ | Weeks 1 to X: navigate, add, copy, delete | ✅ Done |
+| 🔄 | Sync a training program from Google Sheets | ✅ Done |
 | 📊 | Main-lift gauges (PR ÷ goal) | ✅ Done |
 | 🧬 | Character stats: strength, technique, endurance | ✅ Done |
 | 📱 | Responsive (phone, tablet, desktop) | ✅ Done |
@@ -152,6 +174,14 @@ Dashboard Training is a web app to plan and track strength training (streetlifti
 
 Ranks go from **E** to **S** (20 / 40 / 60 / 75 / 90 % thresholds).
 
+### 🔄 Google Sheets sync
+
+1. Create a Google Sheet from [`assets/template-program.csv`](assets/template-program.csv) (*File → Import*). Columns: `Week`, `Day`, `Session`, `Exercise`, `Sets`, `Reps`, `Load`, `RPE`, `Comment` (French headers work too).
+2. Share it with *Anyone with the link → Viewer*.
+3. In the dashboard, open **Google Sheets sync**, paste the link and click **Sync now** (optionally enable auto-sync on page load).
+
+Weeks found in the sheet replace the same weeks in the dashboard; other weeks are kept. The sync is read-only: the dashboard never writes to the sheet.
+
 ### 🛠️ Tech stack
 
 Vanilla **HTML**, **CSS** and **JavaScript**, no framework, no build step. Data is stored in `localStorage`.
@@ -164,6 +194,7 @@ No install needed: open `index.html` in your browser (or use VS Code's **Live Se
 
 - Data stays in **this browser on this computer** (no backend yet).
 - The photo is resized to 400 px to fit in `localStorage`.
+- Google Sheets sync is one-way and requires a sheet shared by link.
 
 ### 🔭 Roadmap
 
