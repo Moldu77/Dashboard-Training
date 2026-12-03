@@ -1,10 +1,12 @@
 import { useEffect, useRef } from "react";
+import { useTranslation } from "../hooks/useTranslation.js";
 
 // Fenêtre modale accessible, réutilisée pour « Edit profile » et l'import Google Sheets :
 // - Échap ou clic sur le fond sombre = fermeture
 // - le focus reste piégé dans la fenêtre (Tab / Maj+Tab)
 // - à la fermeture, le focus revient sur le bouton qui l'a ouverte
 export default function Modal({ open, onClose, titleId, title, children }) {
+  const { t } = useTranslation();
   const contentRef = useRef(null);
   // On garde la dernière version de onClose sans relancer l'effet à chaque rendu
   // (sinon le focus repartirait sur le premier champ à chaque frappe)
@@ -35,7 +37,9 @@ export default function Modal({ open, onClose, titleId, title, children }) {
         return;
       }
       const focusables = [
-        ...contentRef.current.querySelectorAll("button, input, select, textarea, a[href]"),
+        ...contentRef.current.querySelectorAll(
+          "button, input, select, textarea, a[href]",
+        ),
       ].filter((element) => !element.disabled && element.offsetParent !== null);
       const first = focusables[0];
       const last = focusables[focusables.length - 1];
@@ -74,7 +78,12 @@ export default function Modal({ open, onClose, titleId, title, children }) {
       }}
     >
       <div className="modal-content" ref={contentRef}>
-        <button type="button" className="modal-close" aria-label="Close" onClick={onClose}>
+        <button
+          type="button"
+          className="modal-close"
+          aria-label={t("modal.close")}
+          onClick={onClose}
+        >
           &times;
         </button>
         <h2 id={titleId}>{title}</h2>

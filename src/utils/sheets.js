@@ -12,12 +12,17 @@ import { normalize } from "./format.js";
 // - { csv } pour un lien direct vers un fichier .csv
 // - null si le lien n'est pas utilisable
 export function parseSheetLink(link) {
-  const match = link.match(/docs\.google\.com\/spreadsheets\/d\/([a-zA-Z0-9_-]+)/);
+  const match = link.match(
+    /docs\.google\.com\/spreadsheets\/d\/([a-zA-Z0-9_-]+)/,
+  );
   if (match && match[1] !== "e") {
     const gidMatch = link.match(/[#&?]gid=(\d+)/);
     return { id: match[1], gid: gidMatch ? gidMatch[1] : "" };
   }
-  if (/^https?:\/\/.+\.csv(\?.*)?$/i.test(link) || /^[\w./-]+\.csv$/i.test(link)) {
+  if (
+    /^https?:\/\/.+\.csv(\?.*)?$/i.test(link) ||
+    /^[\w./-]+\.csv$/i.test(link)
+  ) {
     return { csv: link };
   }
   return null;
@@ -26,7 +31,9 @@ export function parseSheetLink(link) {
 // Adresse de téléchargement d'un onglet en CSV (sans gid = premier onglet)
 function sheetCsvUrl(id, gid) {
   return (
-    "https://docs.google.com/spreadsheets/d/" + id + "/export?format=csv" +
+    "https://docs.google.com/spreadsheets/d/" +
+    id +
+    "/export?format=csv" +
     (gid ? "&gid=" + gid : "")
   );
 }
@@ -48,9 +55,12 @@ async function fetchCsv(url) {
 // (lue dans la page « htmlview » de Google). En cas d'échec : liste vide.
 async function fetchTabs(id) {
   try {
-    const response = await fetch("https://docs.google.com/spreadsheets/d/" + id + "/htmlview");
+    const response = await fetch(
+      "https://docs.google.com/spreadsheets/d/" + id + "/htmlview",
+    );
     const html = response.ok ? await response.text() : "";
-    const regex = /\{name: "((?:[^"\\]|\\.)*)", pageUrl: "[^"]*", gid: "(\d+)"/g;
+    const regex =
+      /\{name: "((?:[^"\\]|\\.)*)", pageUrl: "[^"]*", gid: "(\d+)"/g;
     return [...html.matchAll(regex)].map((found) => {
       let name = found[1];
       try {
@@ -68,7 +78,9 @@ async function fetchTabs(id) {
 
 // Numéro de semaine d'après le nom d'un onglet : "S5", "Semaine 12", "W3"… sinon 0
 function weekNumberFromTabName(name) {
-  const match = normalize(name).match(/^(s|w|sem|semaine|week|wk)\s*-?\s*(\d{1,2})$/);
+  const match = normalize(name).match(
+    /^(s|w|sem|semaine|week|wk)\s*-?\s*(\d{1,2})$/,
+  );
   const number = match ? parseInt(match[2], 10) : 0;
   return number >= 1 && number <= 52 ? number : 0;
 }
@@ -86,7 +98,8 @@ export function csvToTabs(text) {
 export function parseCsv(text) {
   // Séparateur : la virgule, ou le point-virgule (export CSV d'Excel en français)
   const firstLine = text.split("\n")[0];
-  const separator = firstLine.includes(";") && !firstLine.includes(",") ? ";" : ",";
+  const separator =
+    firstLine.includes(";") && !firstLine.includes(",") ? ";" : ",";
   const rows = [];
   let row = [];
   let cell = "";
@@ -151,7 +164,9 @@ function parseDay(value) {
 
 // "7,5" -> 7.5, "+10 kg" -> 10, "" -> ""
 function parseSheetNumber(value) {
-  const cleaned = String(value).replace(",", ".").replace(/[^0-9.-]/g, "");
+  const cleaned = String(value)
+    .replace(",", ".")
+    .replace(/[^0-9.-]/g, "");
   const number = parseFloat(cleaned);
   return isNaN(number) ? "" : number;
 }
@@ -175,7 +190,9 @@ function buildComment(read) {
   if (read("rest") && read("rest") !== "-") parts.push("Rest " + read("rest"));
   if (read("actual")) {
     parts.push(
-      "Done " + read("actual") + (read("minReps") ? " (min reps " + read("minReps") + ")" : "")
+      "Done " +
+        read("actual") +
+        (read("minReps") ? " (min reps " + read("minReps") + ")" : ""),
     );
   }
   return parts.join(" · ");
@@ -194,23 +211,23 @@ function createExerciseFromSheet(read) {
 
 // Petit outil : lit la case d'un champ dans une ligne
 function makeReader(columns, cells) {
-  return (field) => (columns[field] === undefined ? "" : (cells[columns[field]] || "").trim());
+  return (field) =>
+    columns[field] === undefined ? "" : (cells[columns[field]] || "").trim();
 }
 
 // Format A : un seul tableau. Renvoie { weeks, exercises, ignored } ou { error }.
+// error est un code ("empty", "missingColumns"…) : le texte affiché est traduit
+// dans le composant (clés sheets.errors.<code> dans src/i18n).
 export function sheetToWeeks(rows) {
   if (rows.length < 2) {
-    return { error: "The sheet is empty (it needs a header row and at least one line)." };
+    return { error: "empty" };
   }
   const columns = findColumns(rows[0]);
-  const missing = ["week", "day", "name"].filter((field) => columns[field] === undefined);
+  const missing = ["week", "day", "name"].filter(
+    (field) => columns[field] === undefined,
+  );
   if (missing.length > 0) {
-    return {
-      error:
-        "Missing column(s): " +
-        missing.join(", ").replace("name", "exercise") +
-        ". Check the first row of your sheet.",
-    };
+    return { error: "missingColumns", missing };
   }
 
   const weeks = {};
@@ -243,7 +260,7 @@ export function sheetToWeeks(rows) {
   });
 
   if (Object.keys(weeks).length === 0) {
-    return { error: "No valid line found: check the Week and Day columns." };
+    return { error: "noValidLine" };
   }
   return { weeks, exercises, ignored };
 }
@@ -263,7 +280,9 @@ export function weekTabToWeek(rows) {
 
     // Ligne de jour : commence par un nom de jour, le reste de la ligne (presque) vide
     const dayMatch = normalize(first).match(/^([a-z]+)\s*(?:[—–:-]\s*(.*))?$/);
-    const filled = cells.slice(1, -1).filter((value) => value.trim() !== "").length;
+    const filled = cells
+      .slice(1, -1)
+      .filter((value) => value.trim() !== "").length;
     if (dayMatch && parseDay(dayMatch[1]) !== -1 && filled === 0) {
       day = week.days[parseDay(dayMatch[1])];
       const separator = first.search(/[—–:-]/);
@@ -300,7 +319,9 @@ export async function readProgram(link) {
     return sheetToWeeks(parseCsv(await fetchCsv(link.csv)));
   }
 
-  const flat = sheetToWeeks(parseCsv(await fetchCsv(sheetCsvUrl(link.id, link.gid))));
+  const flat = sheetToWeeks(
+    parseCsv(await fetchCsv(sheetCsvUrl(link.id, link.gid))),
+  );
   if (!flat.error) {
     return flat;
   }
@@ -308,19 +329,17 @@ export async function readProgram(link) {
   const tabs = await fetchTabs(link.id);
   const weekTabs = tabs.filter((tab) => weekNumberFromTabName(tab.name) > 0);
   if (weekTabs.length === 0) {
-    return {
-      error:
-        "No program found. Use either columns Week, Day, Exercise… on one tab, " +
-        "or one tab per week named S1, S2… (see the README).",
-    };
+    return { error: "noProgram" };
   }
 
   // On télécharge tous les onglets de semaine en même temps
   const list = await Promise.all(
     weekTabs.map(async (tab) => ({
       number: weekNumberFromTabName(tab.name),
-      result: weekTabToWeek(parseCsv(await fetchCsv(sheetCsvUrl(link.id, tab.gid)))),
-    }))
+      result: weekTabToWeek(
+        parseCsv(await fetchCsv(sheetCsvUrl(link.id, tab.gid))),
+      ),
+    })),
   );
 
   const weeks = {};
@@ -330,11 +349,7 @@ export async function readProgram(link) {
     exercises += item.result.exercises;
   });
   if (exercises === 0) {
-    return {
-      error:
-        "Week tabs found, but no exercise was recognized. Each day needs a row like " +
-        '"Lundi — Push" followed by a header row "Exercice, Series, Repetitions…".',
-    };
+    return { error: "noExercise" };
   }
   return { weeks, exercises, ignored: 0 };
 }

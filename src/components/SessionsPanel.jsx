@@ -3,7 +3,7 @@ import DaySection from "./DaySection.jsx";
 import DayTabs from "./DayTabs.jsx";
 import SheetsBar from "./SheetsBar.jsx";
 import { useMediaQuery } from "../hooks/useMediaQuery.js";
-import { plural } from "../utils/format.js";
+import { useTranslation } from "../hooks/useTranslation.js";
 import {
   countDoneDays,
   createEmptyExercise,
@@ -16,6 +16,7 @@ import {
 
 // Tableau des séances : navigation entre les semaines, import Google Sheets, 7 jours
 export default function SessionsPanel({ planning, setPlanning }) {
+  const { t, language } = useTranslation();
   const [newExercise, setNewExercise] = useState(null); // { day, row } du dernier ajout
   // Jour choisi dans les onglets : un numéro (0 = lundi), "all" pour toute la semaine,
   // ou null = choix automatique (prochaine séance sur téléphone, toute la semaine sinon)
@@ -35,7 +36,7 @@ export default function SessionsPanel({ planning, setPlanning }) {
     .filter(({ day, dayIndex }) =>
       shownDay === "all"
         ? showDoneDays || !(day.done && day.exercises.length > 0)
-        : dayIndex === shownDay
+        : dayIndex === shownDay,
     );
 
   function toggleDone(dayIndex, done) {
@@ -74,7 +75,10 @@ export default function SessionsPanel({ planning, setPlanning }) {
     if (
       weekHasData(week) &&
       !window.confirm(
-        "Replace week " + (currentWeek + 1) + " with a copy of week " + currentWeek + "?"
+        t("sessions.confirmCopy", {
+          week: currentWeek + 1,
+          previous: currentWeek,
+        }),
       )
     ) {
       return;
@@ -84,14 +88,14 @@ export default function SessionsPanel({ planning, setPlanning }) {
       // structuredClone crée une copie complète et indépendante de la semaine précédente
       // (les cases « terminé » repartent à zéro)
       updatedWeeks[current.currentWeek] = resetDoneDays(
-        structuredClone(updatedWeeks[current.currentWeek - 1])
+        structuredClone(updatedWeeks[current.currentWeek - 1]),
       );
       return { ...current, weeks: updatedWeeks };
     });
   }
 
   function removeLastWeek() {
-    if (!window.confirm("Delete week " + weeks.length + " and all its sessions?")) {
+    if (!window.confirm(t("sessions.confirmDelete", { week: weeks.length }))) {
       return;
     }
     setPlanning((current) => {
@@ -104,22 +108,26 @@ export default function SessionsPanel({ planning, setPlanning }) {
   }
 
   return (
-    <section id="sessions" className="panel sessions" aria-labelledby="sessions-title">
+    <section
+      id="sessions"
+      className="panel sessions"
+      aria-labelledby="sessions-title"
+    >
       <div className="panel-header">
-        <h2 id="sessions-title">Training sessions</h2>
+        <h2 id="sessions-title">{t("sessions.title")}</h2>
 
         <div className="week-nav">
           <button
             type="button"
             className="btn-icon"
-            aria-label="Previous week"
+            aria-label={t("sessions.previousWeek")}
             disabled={currentWeek === 0}
             onClick={() => goToWeek(currentWeek - 1)}
           >
             &#8249;
           </button>
           <label htmlFor="week-select" className="visually-hidden">
-            Choose a week
+            {t("sessions.chooseWeek")}
           </label>
           <select
             id="week-select"
@@ -128,14 +136,17 @@ export default function SessionsPanel({ planning, setPlanning }) {
           >
             {weeks.map((item, index) => (
               <option key={index} value={index}>
-                Week {index + 1} / {weeks.length}
+                {t("sessions.weekOption", {
+                  n: index + 1,
+                  total: weeks.length,
+                })}
               </option>
             ))}
           </select>
           <button
             type="button"
             className="btn-icon"
-            aria-label="Next week"
+            aria-label={t("sessions.nextWeek")}
             disabled={currentWeek === weeks.length - 1}
             onClick={() => goToWeek(currentWeek + 1)}
           >
@@ -146,7 +157,7 @@ export default function SessionsPanel({ planning, setPlanning }) {
 
       <div className="week-actions">
         <button type="button" className="btn-secondary" onClick={addWeek}>
-          + Add a week
+          {t("sessions.addWeek")}
         </button>
         <button
           type="button"
@@ -154,7 +165,7 @@ export default function SessionsPanel({ planning, setPlanning }) {
           disabled={currentWeek === 0}
           onClick={copyPreviousWeek}
         >
-          Copy previous week
+          {t("sessions.copyWeek")}
         </button>
         <button
           type="button"
@@ -162,20 +173,30 @@ export default function SessionsPanel({ planning, setPlanning }) {
           disabled={weeks.length === 1}
           onClick={removeLastWeek}
         >
-          Delete last week
+          {t("sessions.deleteWeek")}
         </button>
       </div>
 
       <SheetsBar planning={planning} setPlanning={setPlanning} />
 
       <p className="week-summary" aria-live="polite">
-        {plural(totals.sessions, "session")} · {plural(totals.sets, "set")} ·{" "}
-        {plural(totals.reps, "rep")} · {Math.round(totals.tonnage).toLocaleString("en-US")} kg
-        lifted
+        {t("units.session", { n: totals.sessions })} ·{" "}
+        {t("units.set", { n: totals.sets })} ·{" "}
+        {t("units.rep", { n: totals.reps })} ·{" "}
+        {/* 12,345 en anglais, 12 345 en français */}
+        {t("sessions.lifted", {
+          kg: Math.round(totals.tonnage).toLocaleString(language),
+        })}
         {totals.sessions > 0 && (
           <>
             {" "}
-            · <strong>{doneDays} / {totals.sessions} done</strong>
+            ·{" "}
+            <strong>
+              {t("sessions.doneCount", {
+                done: doneDays,
+                total: totals.sessions,
+              })}
+            </strong>
           </>
         )}
       </p>
@@ -185,7 +206,10 @@ export default function SessionsPanel({ planning, setPlanning }) {
       {shownDay === "all" && doneDays > 0 && (
         <p className="done-toggle">
           <span>
-            ✓ {plural(doneDays, "completed day")} {showDoneDays ? "shown" : "hidden"}
+            ✓{" "}
+            {t(showDoneDays ? "sessions.doneShown" : "sessions.doneHidden", {
+              n: doneDays,
+            })}
           </span>
           <button
             type="button"
@@ -193,14 +217,16 @@ export default function SessionsPanel({ planning, setPlanning }) {
             aria-expanded={showDoneDays}
             onClick={() => setShowDoneDays((current) => !current)}
           >
-            {showDoneDays ? "Hide them" : "Show them"}
+            {t(showDoneDays ? "sessions.hideThem" : "sessions.showThem")}
           </button>
         </p>
       )}
 
-      {shownDay === "all" && totals.sessions > 0 && doneDays === totals.sessions && (
-        <p className="week-complete">🎉 Every session of this week is done.</p>
-      )}
+      {shownDay === "all" &&
+        totals.sessions > 0 &&
+        doneDays === totals.sessions && (
+          <p className="week-complete">{t("sessions.weekComplete")}</p>
+        )}
 
       <div>
         {visibleDays.map(({ day, dayIndex }) => (
@@ -211,12 +237,14 @@ export default function SessionsPanel({ planning, setPlanning }) {
             dayIndex={dayIndex}
             focusRow={newExercise?.day === dayIndex ? newExercise.row : null}
             onToggleDone={(done) => toggleDone(dayIndex, done)}
-            onChangeTitle={(title) => updateDay(dayIndex, (current) => ({ ...current, title }))}
+            onChangeTitle={(title) =>
+              updateDay(dayIndex, (current) => ({ ...current, title }))
+            }
             onChangeExercise={(row, field, value) =>
               updateDay(dayIndex, (current) => ({
                 ...current,
                 exercises: current.exercises.map((exercise, index) =>
-                  index === row ? { ...exercise, [field]: value } : exercise
+                  index === row ? { ...exercise, [field]: value } : exercise,
                 ),
               }))
             }
@@ -231,7 +259,9 @@ export default function SessionsPanel({ planning, setPlanning }) {
               setNewExercise(null);
               updateDay(dayIndex, (current) => ({
                 ...current,
-                exercises: current.exercises.filter((exercise, index) => index !== row),
+                exercises: current.exercises.filter(
+                  (exercise, index) => index !== row,
+                ),
               }));
             }}
           />

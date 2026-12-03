@@ -1,19 +1,21 @@
 import { formatRecord, getDiscipline, getRank } from "../utils/format.js";
+import { useTranslation } from "../hooks/useTranslation.js";
 
 // Carte de profil façon « licence de Hunter » : photo, badge, rang, infos et records
 export default function ProfileCard({ profile, stats, onEdit }) {
+  const { t } = useTranslation();
   const discipline = getDiscipline(profile);
   // Rang calculé à partir du niveau d'aura (moyenne des 4 principes du Nen)
   const rank = getRank(stats.aura);
   const fullName = (profile.firstname + " " + profile.lastname).trim();
 
   const infos = [
-    ["Last name", profile.lastname],
-    ["First name", profile.firstname],
-    ["Age", profile.age ? profile.age + " years" : ""],
-    ["Height", profile.height ? profile.height + " cm" : ""],
-    ["Weight", profile.weight ? profile.weight + " kg" : ""],
-    ["Discipline", discipline.label],
+    ["lastName", profile.lastname],
+    ["firstName", profile.firstname],
+    ["age", profile.age ? t("units.years", { n: Number(profile.age) }) : ""],
+    ["height", profile.height ? profile.height + " cm" : ""],
+    ["weight", profile.weight ? profile.weight + " kg" : ""],
+    ["discipline", discipline.label],
   ];
 
   return (
@@ -23,7 +25,7 @@ export default function ProfileCard({ profile, stats, onEdit }) {
       aria-labelledby="card-title"
     >
       <h2 id="card-title" className="visually-hidden">
-        Hunter profile
+        {t("profileCard.title")}
       </h2>
 
       {/* Colonne de gauche : photo + rang du Hunter juste en dessous */}
@@ -32,7 +34,11 @@ export default function ProfileCard({ profile, stats, onEdit }) {
           {profile.photo && (
             <img
               src={profile.photo}
-              alt={fullName ? "Profile photo of " + fullName : "Profile photo"}
+              alt={
+                fullName
+                  ? t("profileCard.photoOf", { name: fullName })
+                  : t("profileCard.photo")
+              }
               className="personal-picture"
             />
           )}
@@ -42,39 +48,46 @@ export default function ProfileCard({ profile, stats, onEdit }) {
           <img
             className="card-badge"
             src={discipline.badge}
-            alt={"Discipline: " + discipline.label}
+            alt={t("profileCard.badge", { name: discipline.label })}
           />
         </div>
 
         {/* Rang de E à S, le même que celui du niveau d'aura dans les stats */}
         <p className={"card-rank rank-" + rank}>
-          <span className="card-rank-label">Hunter rank</span>
+          <span className="card-rank-label">{t("profileCard.rank")}</span>
           <span className="card-rank-letter">{rank}</span>
-          <span className="card-rank-aura">Aura level {stats.aura}</span>
+          <span className="card-rank-aura">
+            {t("profileCard.auraLevel", { n: stats.aura })}
+          </span>
         </p>
       </div>
 
       <dl className="card-infos">
-        {infos.map(([label, value]) => (
-          <div key={label}>
-            <dt>{label}</dt>
+        {infos.map(([key, value]) => (
+          <div key={key}>
+            <dt>{t("profileCard." + key)}</dt>
             <dd>{value || "—"}</dd>
           </div>
         ))}
       </dl>
 
-      <h3>Personal records</h3>
+      <h3>{t("profileCard.records")}</h3>
       <dl className="card-pr">
         {discipline.movements.map((movement) => (
           <div key={movement.id}>
-            <dt>{movement.label}</dt>
+            <dt>{t("movements." + movement.id)}</dt>
             <dd>{formatRecord(movement, profile.records[movement.id])}</dd>
           </div>
         ))}
       </dl>
 
-      <button type="button" className="btn-edit-profile" aria-haspopup="dialog" onClick={onEdit}>
-        Edit profile
+      <button
+        type="button"
+        className="btn-edit-profile"
+        aria-haspopup="dialog"
+        onClick={onEdit}
+      >
+        {t("profileCard.edit")}
       </button>
     </article>
   );

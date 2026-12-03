@@ -1,8 +1,10 @@
 import { useEffect, useState } from "react";
+import { useTranslation } from "../hooks/useTranslation.js";
 
 // Bouton « Install app » : visible seulement quand le navigateur propose l'installation
 // (Chrome / Edge / Android). Sur iPhone, on passe par Partager → Sur l'écran d'accueil.
 export default function InstallButton() {
+  const { t } = useTranslation();
   const [installEvent, setInstallEvent] = useState(null);
 
   useEffect(() => {
@@ -35,7 +37,7 @@ export default function InstallButton() {
         setInstallEvent(null);
       }}
     >
-      Install app
+      {t("install")}
     </button>
   );
 }

@@ -14,18 +14,9 @@ export function isDecimal(value) {
   return /^[+-]?\d+([.,]\d+)?$/.test(String(value ?? "").trim());
 }
 
-// 1 session, 2 sessions
-export function plural(count, word) {
-  return count + " " + word + (count === 1 ? "" : "s");
-}
-
 // "Séries " -> "series" : minuscules, sans accents, sans espaces autour
 export function normalize(text) {
-  return String(text)
-    .trim()
-    .toLowerCase()
-    .normalize("NFD")
-    .replace(/[̀-ͯ]/g, "");
+  return String(text).trim().toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
 }
 
 // Pourcentage entier entre 0 et 100
@@ -61,7 +52,10 @@ export function formatRecord(movement, value) {
   }
   // Le "+" seulement s'il n'est pas déjà écrit (« +10 » ne doit pas donner « ++10 »)
   const text = String(value).trim();
-  const sign = movement.weighted && toNumber(text) >= 0 && !text.startsWith("+") ? "+" : "";
+  const sign =
+    movement.weighted && toNumber(text) >= 0 && !text.startsWith("+")
+      ? "+"
+      : "";
   return sign + text + " kg";
 }
 

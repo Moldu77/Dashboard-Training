@@ -1,7 +1,9 @@
 import { getRank } from "../utils/format.js";
+import { useTranslation } from "../hooks/useTranslation.js";
 
 // Une jauge : nom, détail, rang (E à S) et barre de progression accessible
 export default function Gauge({ label, percent, detail }) {
+  const { t } = useTranslation();
   const rank = getRank(percent);
   return (
     <li className={"gauge rank-" + rank}>
@@ -19,7 +21,7 @@ export default function Gauge({ label, percent, detail }) {
         aria-valuemin="0"
         aria-valuemax="100"
         aria-valuenow={percent}
-        aria-valuetext={percent + "%, rank " + rank}
+        aria-valuetext={t("stats.gaugeValue", { n: percent, rank })}
       >
         <div className="gauge-fill" style={{ width: percent + "%" }} />
       </div>

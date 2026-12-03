@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { NEN_TYPES } from "../config.js";
 import { getAffinity } from "../utils/nen.js";
+import { useTranslation } from "../hooks/useTranslation.js";
 
 // Dessin plus large que haut : les noms des types (« Transmutation »…) doivent
 // tenir à gauche et à droite sans sortir de la carte
@@ -25,39 +26,58 @@ function pointAt(index, percent) {
 }
 
 function toPoints(list) {
-  return list.map((point) => point.x.toFixed(1) + "," + point.y.toFixed(1)).join(" ");
+  return list
+    .map((point) => point.x.toFixed(1) + "," + point.y.toFixed(1))
+    .join(" ");
 }
 
 // Hexagone du Nen : 6 axes, une forme dorée pour tes scores, infobulle au survol
 export default function NenHexagon({ scores, typeIndex }) {
+  const { t } = useTranslation();
   const [hovered, setHovered] = useState(null); // index du type survolé
   const shape = NEN_TYPES.map((type, index) => pointAt(index, scores[type.id]));
+  const typeName = (type) => t("nenTypes." + type.id + ".name");
 
   const tooltipText = (index) => {
     const type = NEN_TYPES[index];
-    return (
-      type.label + " (" + type.french + "): " + scores[type.id] + "% · efficiency " +
-      getAffinity(index, typeIndex) + "%"
-    );
+    return t("stats.tooltip", {
+      name: typeName(type),
+      alt: t("nenTypes." + type.id + ".alt"),
+      score: scores[type.id],
+      efficiency: getAffinity(index, typeIndex),
+    });
   };
 
   return (
     <figure className="nen-chart">
-      <svg viewBox={`0 0 ${WIDTH} ${HEIGHT}`} role="img" aria-labelledby="nen-hexagon-title">
-        <title id="nen-hexagon-title">Nen hexagon</title>
+      <svg
+        viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
+        role="img"
+        aria-labelledby="nen-hexagon-title"
+      >
+        <title id="nen-hexagon-title">{t("stats.hexagon")}</title>
 
         {/* Grille : hexagones à 25, 50, 75 et 100 %, et les 6 axes */}
         {[25, 50, 75, 100].map((level) => (
           <polygon
             key={level}
             className="nen-grid"
-            points={toPoints(NEN_TYPES.map((type, index) => pointAt(index, level)))}
+            points={toPoints(
+              NEN_TYPES.map((type, index) => pointAt(index, level)),
+            )}
           />
         ))}
         {NEN_TYPES.map((type, index) => {
           const end = pointAt(index, 100);
           return (
-            <line key={type.id} className="nen-grid" x1={CENTER.x} y1={CENTER.y} x2={end.x} y2={end.y} />
+            <line
+              key={type.id}
+              className="nen-grid"
+              x1={CENTER.x}
+              y1={CENTER.y}
+              x2={end.x}
+              y2={end.y}
+            />
           );
         })}
 
@@ -68,7 +88,11 @@ export default function NenHexagon({ scores, typeIndex }) {
           const point = shape[index];
           const labelPoint = pointAt(index, LABEL_DISTANCE);
           const anchor =
-            labelPoint.x < CENTER.x - 5 ? "end" : labelPoint.x > CENTER.x + 5 ? "start" : "middle";
+            labelPoint.x < CENTER.x - 5
+              ? "end"
+              : labelPoint.x > CENTER.x + 5
+                ? "start"
+                : "middle";
           const isUserType = index === typeIndex;
 
           return (
@@ -80,7 +104,7 @@ export default function NenHexagon({ scores, typeIndex }) {
                 y={labelPoint.y + (index === 0 ? -4 : index === 3 ? 12 : 4)}
                 textAnchor={anchor}
               >
-                {(isUserType ? "● " : "") + type.label}
+                {(isUserType ? "● " : "") + typeName(type)}
               </text>
               {/* Zone de survol plus grande que le point */}
               <circle
@@ -103,7 +127,10 @@ export default function NenHexagon({ scores, typeIndex }) {
           className="nen-tooltip"
           style={{
             left:
-              Math.min(TOOLTIP_MAX, Math.max(TOOLTIP_MIN, (shape[hovered].x / WIDTH) * 100)) + "%",
+              Math.min(
+                TOOLTIP_MAX,
+                Math.max(TOOLTIP_MIN, (shape[hovered].x / WIDTH) * 100),
+              ) + "%",
             top: (shape[hovered].y / HEIGHT) * 100 + "%",
           }}
         >

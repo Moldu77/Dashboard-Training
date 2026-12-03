@@ -3,18 +3,28 @@ import Modal from "./Modal.jsx";
 import { DISCIPLINES } from "../config.js";
 import { isDecimal, toNumber } from "../utils/format.js";
 import { resizePicture } from "../utils/photo.js";
+import { useTranslation } from "../hooks/useTranslation.js";
 
 // Formulaire « Edit profile ». Le brouillon (draft) n'est enregistré qu'au clic sur Save.
 export default function ProfileModal({ open, profile, onClose, onSave }) {
+  const { t } = useTranslation();
   return (
-    <Modal open={open} onClose={onClose} titleId="modal-title" title="Edit profile">
+    <Modal
+      open={open}
+      onClose={onClose}
+      titleId="modal-title"
+      title={t("profileModal.title")}
+    >
       {/* key : on repart d'un brouillon neuf à chaque ouverture */}
-      {open && <ProfileForm key={String(open)} profile={profile} onSave={onSave} />}
+      {open && (
+        <ProfileForm key={String(open)} profile={profile} onSave={onSave} />
+      )}
     </Modal>
   );
 }
 
 function ProfileForm({ profile, onSave }) {
+  const { t } = useTranslation();
   const [draft, setDraft] = useState(() => ({
     ...profile,
     records: { ...profile.records },
@@ -23,7 +33,9 @@ function ProfileForm({ profile, onSave }) {
   const [error, setError] = useState("");
 
   const discipline = DISCIPLINES[draft.discipline];
-  const hasWeighted = discipline?.movements.some((movement) => movement.weighted);
+  const hasWeighted = discipline?.movements.some(
+    (movement) => movement.weighted,
+  );
 
   // Met à jour un champ du brouillon
   function update(field, value) {
@@ -48,52 +60,76 @@ function ProfileForm({ profile, onSave }) {
     // on refuse seulement ce qui n'est clairement pas une image, et on laisse le
     // navigateur essayer de la lire.
     if (picture.type && !picture.type.startsWith("image/")) {
-      setError("Please choose a picture (JPEG, PNG, WebP…).");
+      setError(t("profileModal.wrongFile"));
       event.target.value = "";
       return;
     }
     try {
       update("photo", await resizePicture(picture));
     } catch (pictureError) {
-      setError(pictureError.message);
+      console.error(pictureError);
+      setError(t("profileModal.photoFormat"));
       event.target.value = "";
     }
   }
 
-  // Vérifie le formulaire. Renvoie un message d'erreur, ou "" si tout va bien.
+  // Vérifie le formulaire. Renvoie le code d'une erreur (clé profileModal.errors.<code>),
+  // ou "" si tout va bien.
   function validate() {
     if (!draft.lastname.trim() || !draft.firstname.trim()) {
-      return "Please enter your last name and first name.";
+      return "names";
     }
     if (!draft.discipline) {
-      return "Please choose a discipline.";
+      return "discipline";
     }
-    const numbers = [draft.age, draft.height, draft.weight, draft.sessionsGoal, draft.distanceGoal];
+    const numbers = [
+      draft.age,
+      draft.height,
+      draft.weight,
+      draft.sessionsGoal,
+      draft.distanceGoal,
+    ];
     if (numbers.some((value) => value !== "" && Number(value) < 0)) {
-      return "Age, height, weight and goals cannot be negative.";
+      return "negative";
     }
     // PR et objectifs : un nombre, avec un point ou une virgule (37.5 ou 37,5)
-    const recordValues = [...Object.values(draft.records), ...Object.values(draft.goals)];
-    if (recordValues.some((value) => String(value ?? "").trim() !== "" && !isDecimal(value))) {
-      return "PRs and goals must be numbers (for example 37.5 or 37,5).";
+    const recordValues = [
+      ...Object.values(draft.records),
+      ...Object.values(draft.goals),
+    ];
+    if (
+      recordValues.some(
+        (value) => String(value ?? "").trim() !== "" && !isDecimal(value),
+      )
+    ) {
+      return "notNumbers";
     }
-    if (Object.values(draft.goals).some((goal) => String(goal ?? "").trim() !== "" && toNumber(goal) <= 0)) {
-      return "Goals must be greater than 0.";
+    if (
+      Object.values(draft.goals).some(
+        (goal) => String(goal ?? "").trim() !== "" && toNumber(goal) <= 0,
+      )
+    ) {
+      return "goalsPositive";
     }
     return "";
   }
 
   function handleSubmit(event) {
     event.preventDefault();
-    const message = validate();
-    if (message) {
-      setError(message);
+    const errorCode = validate();
+    if (errorCode) {
+      setError(t("profileModal.errors." + errorCode));
       return;
     }
     // "17,5" est enregistré "17.5" : même écriture partout (carte, jauges)
     const withDot = (values) =>
       Object.fromEntries(
-        Object.entries(values).map(([id, value]) => [id, String(value ?? "").trim().replace(",", ".")])
+        Object.entries(values).map(([id, value]) => [
+          id,
+          String(value ?? "")
+            .trim()
+            .replace(",", "."),
+        ]),
       );
     onSave({
       ...draft,
@@ -110,7 +146,11 @@ function ProfileForm({ profile, onSave }) {
     <form id="profile-form" noValidate onSubmit={handleSubmit}>
       <div className="label-input-container">
         {draft.photo && (
-          <img src={draft.photo} alt="Preview of the chosen photo" className="modal-preview" />
+          <img
+            src={draft.photo}
+            alt={t("profileModal.preview")}
+            className="modal-preview"
+          />
         )}
         {/* Le vrai champ fichier est caché : on touche le bouton (label) pour ouvrir
             la galerie ou l'appareil photo du téléphone */}
@@ -123,16 +163,24 @@ function ProfileForm({ profile, onSave }) {
         />
         <label htmlFor="id-picture" className="btn-picture">
           <span aria-hidden="true">📷 </span>
-          {draft.photo ? "Change your picture" : "Choose your picture"}
+          {t(
+            draft.photo
+              ? "profileModal.changePicture"
+              : "profileModal.choosePicture",
+          )}
         </label>
         {draft.photo && (
-          <button type="button" className="btn-link" onClick={() => update("photo", "")}>
-            Remove the picture
+          <button
+            type="button"
+            className="btn-link"
+            onClick={() => update("photo", "")}
+          >
+            {t("profileModal.removePicture")}
           </button>
         )}
       </div>
 
-      <label htmlFor="lastname">Last name</label>
+      <label htmlFor="lastname">{t("profileModal.lastName")}</label>
       <input
         type="text"
         id="lastname"
@@ -142,7 +190,7 @@ function ProfileForm({ profile, onSave }) {
         onChange={(event) => update("lastname", event.target.value)}
       />
 
-      <label htmlFor="firstname">First name</label>
+      <label htmlFor="firstname">{t("profileModal.firstName")}</label>
       <input
         type="text"
         id="firstname"
@@ -151,7 +199,7 @@ function ProfileForm({ profile, onSave }) {
         onChange={(event) => update("firstname", event.target.value)}
       />
 
-      <label htmlFor="age">Age</label>
+      <label htmlFor="age">{t("profileModal.age")}</label>
       <input
         type="number"
         id="age"
@@ -161,7 +209,7 @@ function ProfileForm({ profile, onSave }) {
         onChange={(event) => update("age", event.target.value)}
       />
 
-      <label htmlFor="height">Height (cm)</label>
+      <label htmlFor="height">{t("profileModal.height")}</label>
       <input
         type="number"
         id="height"
@@ -171,7 +219,7 @@ function ProfileForm({ profile, onSave }) {
         onChange={(event) => update("height", event.target.value)}
       />
 
-      <label htmlFor="weight">Weight (kg)</label>
+      <label htmlFor="weight">{t("profileModal.weight")}</label>
       <input
         type="number"
         id="weight"
@@ -182,14 +230,14 @@ function ProfileForm({ profile, onSave }) {
         onChange={(event) => update("weight", event.target.value)}
       />
 
-      <label htmlFor="discipline">What's your sport?</label>
+      <label htmlFor="discipline">{t("profileModal.sport")}</label>
       <select
         id="discipline"
         required
         value={draft.discipline}
         onChange={(event) => update("discipline", event.target.value)}
       >
-        <option value="">-- Choose a discipline --</option>
+        <option value="">{t("profileModal.chooseDiscipline")}</option>
         {Object.entries(DISCIPLINES).map(([id, item]) => (
           <option key={id} value={id}>
             {item.label}
@@ -198,20 +246,22 @@ function ProfileForm({ profile, onSave }) {
       </select>
 
       <fieldset className="records-fieldset">
-        <legend>Personal records and goals (kg)</legend>
+        <legend>{t("profileModal.recordsLegend")}</legend>
         <p className="form-hint">
-          {!discipline
-            ? "Choose a discipline to enter your records."
-            : hasWeighted
-              ? "Weighted movements: enter the added weight (10 = +10 kg)."
-              : "Enter your best lift for each movement."}
+          {t(
+            !discipline
+              ? "profileModal.hintNoDiscipline"
+              : hasWeighted
+                ? "profileModal.hintWeighted"
+                : "profileModal.hintBest",
+          )}
         </p>
         {discipline?.movements.map((movement) => (
           <div className="record-row" key={movement.id}>
-            <span className="record-name">{movement.label}</span>
+            <span className="record-name">{t("movements." + movement.id)}</span>
             <div className="record-input">
               <label htmlFor={"pr-" + movement.id} className="record-label">
-                PR
+                {t("profileModal.pr")}
               </label>
               {/* Champ texte + clavier numérique : accepte la virgule (37,5), ce que
                   refuse un champ "number" dans une page en anglais */}
@@ -219,30 +269,38 @@ function ProfileForm({ profile, onSave }) {
                 type="text"
                 inputMode="decimal"
                 id={"pr-" + movement.id}
-                aria-label={movement.label + " PR"}
+                aria-label={t("profileModal.prAria", {
+                  movement: t("movements." + movement.id),
+                })}
                 value={draft.records[movement.id] ?? ""}
-                onChange={(event) => updateMovement("records", movement.id, event.target.value)}
+                onChange={(event) =>
+                  updateMovement("records", movement.id, event.target.value)
+                }
               />
             </div>
             <div className="record-input">
               <label htmlFor={"goal-" + movement.id} className="record-label">
-                Goal
+                {t("profileModal.goal")}
               </label>
               <input
                 type="text"
                 inputMode="decimal"
                 id={"goal-" + movement.id}
                 placeholder={movement.goal}
-                aria-label={movement.label + " Goal"}
+                aria-label={t("profileModal.goalAria", {
+                  movement: t("movements." + movement.id),
+                })}
                 value={draft.goals[movement.id] ?? ""}
-                onChange={(event) => updateMovement("goals", movement.id, event.target.value)}
+                onChange={(event) =>
+                  updateMovement("goals", movement.id, event.target.value)
+                }
               />
             </div>
           </div>
         ))}
       </fieldset>
 
-      <label htmlFor="sessions-goal">Sessions per week goal (Ten)</label>
+      <label htmlFor="sessions-goal">{t("profileModal.sessionsGoal")}</label>
       <input
         type="number"
         id="sessions-goal"
@@ -253,7 +311,7 @@ function ProfileForm({ profile, onSave }) {
         onChange={(event) => update("sessionsGoal", event.target.value)}
       />
 
-      <label htmlFor="distance-goal">Weekly running distance goal, km (Emission)</label>
+      <label htmlFor="distance-goal">{t("profileModal.distanceGoal")}</label>
       <input
         type="number"
         id="distance-goal"
@@ -267,7 +325,7 @@ function ProfileForm({ profile, onSave }) {
         {error}
       </p>
 
-      <button type="submit">Save</button>
+      <button type="submit">{t("profileModal.save")}</button>
     </form>
   );
 }

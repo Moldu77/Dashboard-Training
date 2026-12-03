@@ -1,6 +1,9 @@
+import { useTranslation } from "../hooks/useTranslation.js";
+
 // Interrupteur mode clair / mode sombre (dans l'en-tête).
 // aria-pressed indique aux lecteurs d'écran si le mode sombre est activé.
 export default function ThemeToggle({ theme, onChange }) {
+  const { t } = useTranslation();
   const isDark = theme === "dark";
   return (
     <button
@@ -12,7 +15,7 @@ export default function ThemeToggle({ theme, onChange }) {
       <span className="theme-toggle-track" aria-hidden="true">
         <span className="theme-toggle-thumb">{isDark ? "☾" : "☀"}</span>
       </span>
-      Dark mode
+      {t("theme.dark")}
     </button>
   );
 }

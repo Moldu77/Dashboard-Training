@@ -7,8 +7,18 @@
    - Les jauges des mouvements (PR ÷ objectif) ne changent pas.
    Les stats sont calculées sur une semaine (celle affichée). */
 
-import { MOVEMENT_EXCLUSIONS, MOVEMENT_KEYWORDS, NEN_TYPES } from "../config.js";
-import { getDiscipline, getGoal, normalize, toNumber, toPercent } from "./format.js";
+import {
+  MOVEMENT_EXCLUSIONS,
+  MOVEMENT_KEYWORDS,
+  NEN_TYPES,
+} from "../config.js";
+import {
+  getDiscipline,
+  getGoal,
+  normalize,
+  toNumber,
+  toPercent,
+} from "./format.js";
 
 const SPECIALIZATION = 3; // place de la Spécialisation dans NEN_TYPES
 
@@ -24,7 +34,9 @@ export function getAffinity(typeIndex, userTypeIndex) {
 
 // "6-7" -> 6.5, "8" -> 8, "" -> null
 export function readRpe(value) {
-  const numbers = String(value).replace(",", ".").match(/\d+(\.\d+)?/g);
+  const numbers = String(value)
+    .replace(",", ".")
+    .match(/\d+(\.\d+)?/g);
   if (!numbers) {
     return null;
   }
@@ -97,7 +109,12 @@ export function computeNenStats(week, profile) {
       names.add(normalize(String(exercise.name).replace("★", "")));
       distance += sets * readDistance(exercise.reps);
 
-      if (exercise.sets !== "" && exercise.reps !== "" && hasLoad && rpe !== null) {
+      if (
+        exercise.sets !== "" &&
+        exercise.reps !== "" &&
+        hasLoad &&
+        rpe !== null
+      ) {
         planned++;
       }
       if (rpe !== null) {
@@ -111,7 +128,10 @@ export function computeNenStats(week, profile) {
 
       const movementId = findMovement(exercise.name);
       if (movementId && hasLoad) {
-        heaviest[movementId] = Math.max(heaviest[movementId] || 0, toNumber(exercise.load));
+        heaviest[movementId] = Math.max(
+          heaviest[movementId] || 0,
+          toNumber(exercise.load),
+        );
       }
     });
 
@@ -139,7 +159,10 @@ export function computeNenStats(week, profile) {
     typeIndex = SPECIALIZATION;
   } else {
     NEN_TYPES.forEach((type, index) => {
-      if (index !== SPECIALIZATION && scores[type.id] > scores[NEN_TYPES[typeIndex].id]) {
+      if (
+        index !== SPECIALIZATION &&
+        scores[type.id] > scores[NEN_TYPES[typeIndex].id]
+      ) {
         typeIndex = index;
       }
     });
@@ -151,12 +174,16 @@ export function computeNenStats(week, profile) {
   // Ren : charge la plus lourde de la semaine ÷ PR, pour chaque mouvement avec un PR
   const withRecord = lifts.filter((lift) => lift.record > 0);
   const renSum = withRecord.reduce(
-    (total, lift) => total + toPercent(heaviest[lift.movement.id] || 0, lift.record),
-    0
+    (total, lift) =>
+      total + toPercent(heaviest[lift.movement.id] || 0, lift.record),
+    0,
   );
 
   // Hatsu : ton meilleur mouvement (ta technique signature)
-  const best = lifts.reduce((top, lift) => (lift.percent > top.percent ? lift : top), lifts[0]);
+  const best = lifts.reduce(
+    (top, lift) => (lift.percent > top.percent ? lift : top),
+    lifts[0],
+  );
 
   const principles = {
     ten: toPercent(sessions, sessionsGoal),
@@ -165,7 +192,7 @@ export function computeNenStats(week, profile) {
     hatsu: best ? best.percent : 0,
   };
   const aura = Math.round(
-    (principles.ten + principles.zetsu + principles.ren + principles.hatsu) / 4
+    (principles.ten + principles.zetsu + principles.ren + principles.hatsu) / 4,
   );
 
   return {
@@ -174,6 +201,15 @@ export function computeNenStats(week, profile) {
     typeIndex,
     principles,
     aura,
-    details: { sessions, sessionsGoal, restDays, lightSessions, distance, distanceGoal, heaviest, best },
+    details: {
+      sessions,
+      sessionsGoal,
+      restDays,
+      lightSessions,
+      distance,
+      distanceGoal,
+      heaviest,
+      best,
+    },
   };
 }

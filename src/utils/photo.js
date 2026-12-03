@@ -36,13 +36,9 @@ export function resizePicture(file) {
     };
     image.onerror = () => {
       URL.revokeObjectURL(objectUrl);
-      // Cas typique : photo HEIC (iPhone) ouverte dans un navigateur qui ne sait pas la lire
-      reject(
-        new Error(
-          "This picture format can't be read here. Please choose a JPEG or PNG picture " +
-            "(on iPhone: Settings → Camera → Formats → Most Compatible)."
-        )
-      );
+      // Cas typique : photo HEIC (iPhone) ouverte dans un navigateur qui ne sait pas la lire.
+      // Le message affiché est traduit dans ProfileModal (clé profileModal.photoFormat).
+      reject(new Error("photoFormat"));
     };
     image.src = objectUrl;
   });

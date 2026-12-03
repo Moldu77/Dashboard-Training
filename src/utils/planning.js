@@ -1,6 +1,6 @@
 /* Données du profil et du planning : valeurs par défaut et calculs */
 
-import { DAYS, MAX_SET_BOXES } from "../config.js";
+import { DAYS_IN_WEEK, MAX_SET_BOXES } from "../config.js";
 import { toNumber } from "./format.js";
 
 // Profil de démonstration (fictif), utilisé au tout premier chargement.
@@ -22,11 +22,24 @@ export function createDefaultProfile() {
 }
 
 export function createEmptyWeek() {
-  return { days: DAYS.map(() => ({ title: "", exercises: [] })) };
+  return {
+    days: Array.from({ length: DAYS_IN_WEEK }, () => ({
+      title: "",
+      exercises: [],
+    })),
+  };
 }
 
 export function createEmptyExercise() {
-  return { name: "", sets: "", reps: "", load: "", rpe: "", comment: "", setsDone: [] };
+  return {
+    name: "",
+    sets: "",
+    reps: "",
+    load: "",
+    rpe: "",
+    comment: "",
+    setsDone: [],
+  };
 }
 
 /* ===== Séries cochées =====
@@ -36,7 +49,10 @@ export function createEmptyExercise() {
 
 // Nombre de cases à afficher : le nombre de séries (entier, entre 0 et MAX_SET_BOXES)
 export function getSetCount(exercise) {
-  return Math.min(MAX_SET_BOXES, Math.max(0, Math.floor(toNumber(exercise.sets))));
+  return Math.min(
+    MAX_SET_BOXES,
+    Math.max(0, Math.floor(toNumber(exercise.sets))),
+  );
 }
 
 // Nombre de séries cochées parmi les séries prévues
@@ -48,7 +64,7 @@ export function countSetsDone(exercise) {
 // Coche ou décoche une série. Renvoie une NOUVELLE liste (état React immuable).
 export function toggleSet(exercise, setIndex) {
   const done = Array.from({ length: getSetCount(exercise) }, (_, index) =>
-    Boolean(exercise.setsDone?.[index])
+    Boolean(exercise.setsDone?.[index]),
   );
   done[setIndex] = !done[setIndex];
   return done;
@@ -60,23 +76,58 @@ export function createDefaultPlanning() {
   week.days[0] = {
     title: "Pull day",
     exercises: [
-      { name: "Weighted pull-up", sets: 4, reps: 5, load: 35, rpe: 8, comment: "Full ROM" },
+      {
+        name: "Weighted pull-up",
+        sets: 4,
+        reps: 5,
+        load: 35,
+        rpe: 8,
+        comment: "Full ROM",
+      },
       { name: "Muscle-up", sets: 5, reps: 2, load: 5, rpe: 7, comment: "" },
-      { name: "Barbell row", sets: 3, reps: 10, load: 70, rpe: 7.5, comment: "" },
+      {
+        name: "Barbell row",
+        sets: 3,
+        reps: 10,
+        load: 70,
+        rpe: 7.5,
+        comment: "",
+      },
     ],
   };
   week.days[2] = {
     title: "Push day",
     exercises: [
       { name: "Weighted dip", sets: 4, reps: 5, load: 60, rpe: 8, comment: "" },
-      { name: "Overhead press", sets: 3, reps: 8, load: 45, rpe: 8.5, comment: "" },
+      {
+        name: "Overhead press",
+        sets: 3,
+        reps: 8,
+        load: 45,
+        rpe: 8.5,
+        comment: "",
+      },
     ],
   };
   week.days[4] = {
     title: "Legs",
     exercises: [
-      { name: "Back squat", sets: 5, reps: 5, load: 130, rpe: 8, comment: "Belt on top sets" },
-      { name: "Romanian deadlift", sets: 3, reps: 8, load: 100, rpe: 7, comment: "" },
+      {
+        name: "Back squat",
+        sets: 5,
+        reps: 5,
+        load: 130,
+        rpe: 8,
+        comment: "Belt on top sets",
+      },
+      {
+        name: "Romanian deadlift",
+        sets: 3,
+        reps: 8,
+        load: 100,
+        rpe: 7,
+        comment: "",
+      },
     ],
   };
   return { currentWeek: 0, weeks: [week] };
@@ -84,11 +135,20 @@ export function createDefaultPlanning() {
 
 // Sécurité : si les données sauvegardées sont incomplètes, on les répare
 export function repairProfile(profile) {
-  return { ...createDefaultProfile(), ...profile, records: profile.records || {}, goals: profile.goals || {} };
+  return {
+    ...createDefaultProfile(),
+    ...profile,
+    records: profile.records || {},
+    goals: profile.goals || {},
+  };
 }
 
 export function repairPlanning(planning) {
-  if (!planning || !Array.isArray(planning.weeks) || planning.weeks.length === 0) {
+  if (
+    !planning ||
+    !Array.isArray(planning.weeks) ||
+    planning.weeks.length === 0
+  ) {
     return createDefaultPlanning();
   }
   const currentWeek =
@@ -156,14 +216,24 @@ export function resetDoneDays(week) {
     days: week.days.map((day) => ({
       ...day,
       done: false,
-      exercises: day.exercises.map((exercise) => ({ ...exercise, setsDone: [] })),
+      exercises: day.exercises.map((exercise) => ({
+        ...exercise,
+        setsDone: [],
+      })),
     })),
   };
 }
 
 // Même exercice ? (même nom, sans tenir compte des majuscules et des espaces)
 function sameExercise(a, b) {
-  return String(a?.name ?? "").trim().toLowerCase() === String(b?.name ?? "").trim().toLowerCase();
+  return (
+    String(a?.name ?? "")
+      .trim()
+      .toLowerCase() ===
+    String(b?.name ?? "")
+      .trim()
+      .toLowerCase()
+  );
 }
 
 export function weekHasData(week) {

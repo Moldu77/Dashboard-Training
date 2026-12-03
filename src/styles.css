@@ -26,7 +26,8 @@
   /* Trame de points (screentone), réutilisée un peu partout */
   --screentone: radial-gradient(rgba(22, 19, 15, 0.13) 1px, transparent 1.4px);
   /* Lettrage des titres : gras, condensé */
-  --font-title: Impact, Haettenschweiler, "Arial Narrow Bold", "Franklin Gothic Bold",
+  --font-title:
+    Impact, Haettenschweiler, "Arial Narrow Bold", "Franklin Gothic Bold",
     "Arial Black", sans-serif;
   color-scheme: light;
 }
@@ -48,7 +49,10 @@
   --gold: #e3c46b;
   --accent: #4cbb68;
   --danger: #ef6b62;
-  --screentone: radial-gradient(rgba(236, 228, 210, 0.07) 1px, transparent 1.4px);
+  --screentone: radial-gradient(
+    rgba(236, 228, 210, 0.07) 1px,
+    transparent 1.4px
+  );
   color-scheme: dark; /* listes déroulantes et cases à cocher en version sombre */
 }
 
@@ -225,11 +229,11 @@ body.modal-open {
   height: 56px;
   background: var(--card-bg);
   border: 2px solid var(--gold);
-  border-radius:20px;
+  border-radius: 20px;
   object-fit: contain;
   padding: 6px;
 }
- 
+
 /* Rang du Hunter sous la photo (E à S), couleur reprise des jauges (.rank-X) */
 .card-rank {
   display: flex;
@@ -412,7 +416,10 @@ body.modal-open {
   padding: 16px;
   /* Fond assombri avec une grosse trame de points, comme un arrière-plan de manga */
   background-color: rgba(22, 19, 15, 0.72);
-  background-image: radial-gradient(rgba(255, 255, 255, 0.08) 1.5px, transparent 2px);
+  background-image: radial-gradient(
+    rgba(255, 255, 255, 0.08) 1.5px,
+    transparent 2px
+  );
   background-size: 9px 9px;
   z-index: 10;
 }
@@ -1238,7 +1245,10 @@ button:focus-visible,
 .gauge-fill {
   height: 100%;
   background-color: var(--gauge-color);
-  background-image: radial-gradient(rgba(255, 255, 255, 0.35) 1px, transparent 1.4px);
+  background-image: radial-gradient(
+    rgba(255, 255, 255, 0.35) 1px,
+    transparent 1.4px
+  );
   background-size: 4px 4px;
   border-right: 2px solid var(--ink);
   transition: width 0.5s ease;
@@ -1729,6 +1739,40 @@ button:focus-visible,
   .theme-toggle-thumb {
     transition: none;
   }
+}
+
+/* Choix de la langue : deux boutons collés EN | FR, la langue active en blanc */
+.language-switch {
+  display: inline-flex;
+  overflow: hidden;
+  border: 2px solid #fff;
+  border-radius: 999px;
+}
+
+.language-switch button {
+  min-width: 40px;
+  padding: 5px 10px;
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  color: #fff;
+  cursor: pointer;
+  background: transparent;
+  border: none;
+}
+
+.language-switch button + button {
+  border-left: 2px solid #fff;
+}
+
+.language-switch button[aria-pressed="true"] {
+  color: var(--header-bg);
+  background: #fff;
+}
+
+.language-switch button[aria-pressed="false"]:hover {
+  background: rgba(255, 255, 255, 0.18);
 }
 
 .storage-error {

@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 import Modal from "./Modal.jsx";
 import { STORAGE_KEYS, TEMPLATE_URL } from "../config.js";
-import { formatWeekList, plural } from "../utils/format.js";
+import { formatWeekList } from "../utils/format.js";
 import { mergeWeeks, weekHasData } from "../utils/planning.js";
 import { csvToTabs, parseSheetLink, readProgram } from "../utils/sheets.js";
 import { useLocalStorage } from "../hooks/useLocalStorage.js";
+import { useTranslation } from "../hooks/useTranslation.js";
 
 const EMPTY_SETTINGS = { url: "", syncOnLoad: false, lastSync: "" };
 
@@ -12,7 +13,11 @@ const EMPTY_SETTINGS = { url: "", syncOnLoad: false, lastSync: "" };
 // Le tableur est la source du programme : les semaines qu'il contient remplacent
 // les mêmes semaines du dashboard. Lecture seule : rien n'est écrit dans le tableur.
 export default function SheetsBar({ planning, setPlanning }) {
-  const [settings, setSettings] = useLocalStorage(STORAGE_KEYS.sync, () => EMPTY_SETTINGS);
+  const { t } = useTranslation();
+  const [settings, setSettings] = useLocalStorage(
+    STORAGE_KEYS.sync,
+    () => EMPTY_SETTINGS,
+  );
   const [modalOpen, setModalOpen] = useState(false);
   const [loading, setLoading] = useState(false);
   const [status, setStatus] = useState({ message: "", type: "" });
@@ -24,44 +29,60 @@ export default function SheetsBar({ planning, setPlanning }) {
   async function runImport(url, isAutomatic) {
     const link = parseSheetLink(url);
     if (!link) {
-      setStatus({ message: "This link is not a Google Sheets link.", type: "error" });
+      setStatus({ message: t("sheets.notALink"), type: "error" });
       return false;
     }
 
-    setStatus({ message: "Importing from Google Sheets…", type: "" });
+    setStatus({ message: t("sheets.importing"), type: "" });
     setLoading(true);
     try {
       const result = await readProgram(link);
       if (result.error) {
-        setStatus({ message: result.error, type: "error" });
+        // readProgram renvoie un code d'erreur : on affiche le texte traduit
+        const columns = (result.missing || []).map((field) =>
+          t("sheets.columns." + field),
+        );
+        setStatus({
+          message: t("sheets.errors." + result.error, {
+            columns: columns.join(", "),
+          }),
+          type: "error",
+        });
         return false;
       }
 
-      const numbers = Object.keys(result.weeks).map(Number).sort((a, b) => a - b);
+      const numbers = Object.keys(result.weeks)
+        .map(Number)
+        .sort((a, b) => a - b);
       const current = planningRef.current;
       const overwritten = numbers.filter(
-        (number) => current.weeks[number - 1] && weekHasData(current.weeks[number - 1])
+        (number) =>
+          current.weeks[number - 1] && weekHasData(current.weeks[number - 1]),
       );
       if (
         !isAutomatic &&
         overwritten.length > 0 &&
         !window.confirm(
-          "Week(s) " + formatWeekList(overwritten) +
-            " will be replaced by the content of the sheet. Continue?"
+          t("sheets.confirmReplace", { weeks: formatWeekList(overwritten) }),
         )
       ) {
-        setStatus({ message: "Import cancelled.", type: "" });
+        setStatus({ message: t("sheets.cancelled"), type: "" });
         return false;
       }
 
       setPlanning((latest) => mergeWeeks(latest, result.weeks));
-      setSettings((latest) => ({ ...latest, url, lastSync: new Date().toISOString() }));
+      setSettings((latest) => ({
+        ...latest,
+        url,
+        lastSync: new Date().toISOString(),
+      }));
 
-      let message =
-        "Imported: " + plural(result.exercises, "exercise") +
-        " in week(s) " + formatWeekList(numbers) + ".";
+      let message = t("sheets.imported", {
+        exercises: t("units.exercise", { n: result.exercises }),
+        weeks: formatWeekList(numbers),
+      });
       if (result.ignored > 0) {
-        message += " " + plural(result.ignored, "line") + " ignored (invalid week or day).";
+        message += " " + t("sheets.ignored", { n: result.ignored });
       }
       setStatus({ message, type: "success" });
       return true;
@@ -69,9 +90,11 @@ export default function SheetsBar({ planning, setPlanning }) {
       console.error("Google Sheets sync failed", error);
       setStatus({
         message:
-          error.message === "http" || error.message === "private" || error instanceof TypeError
-            ? 'Cannot read the sheet. Check that it is shared with "Anyone with the link" and that you are online.'
-            : "Import failed: " + error.message,
+          error.message === "http" ||
+          error.message === "private" ||
+          error instanceof TypeError
+            ? t("sheets.cannotRead")
+            : t("sheets.failed", { message: error.message }),
         type: "error",
       });
       return false;
@@ -105,7 +128,9 @@ export default function SheetsBar({ planning, setPlanning }) {
   }
 
   function openModal() {
-    setStatus((current) => (current.type === "error" ? { message: "", type: "" } : current));
+    setStatus((current) =>
+      current.type === "error" ? { message: "", type: "" } : current,
+    );
     setModalOpen(true);
   }
 
@@ -121,7 +146,7 @@ export default function SheetsBar({ planning, setPlanning }) {
           <span className="sheets-icon" aria-hidden="true">
             &#x21BB;
           </span>
-          Import from Google Sheets
+          {t("sheets.import")}
         </button>
         {settings.url && (
           <button
@@ -130,11 +155,14 @@ export default function SheetsBar({ planning, setPlanning }) {
             aria-haspopup="dialog"
             onClick={openModal}
           >
-            Change sheet
+            {t("sheets.changeSheet")}
           </button>
         )}
         {status.message && (
-          <p className={"sync-status is-" + (status.type || "info")} role="status">
+          <p
+            className={"sync-status is-" + (status.type || "info")}
+            role="status"
+          >
             {status.message}
           </p>
         )}
@@ -144,7 +172,7 @@ export default function SheetsBar({ planning, setPlanning }) {
         open={modalOpen}
         onClose={() => setModalOpen(false)}
         titleId="sync-modal-title"
-        title="Import from Google Sheets"
+        title={t("sheets.import")}
       >
         <SyncForm
           settings={settings}
@@ -152,7 +180,10 @@ export default function SheetsBar({ planning, setPlanning }) {
           error={status.type === "error" ? status.message : ""}
           onSubmit={async (url, syncOnLoad) => {
             if (!url) {
-              setStatus({ message: "Paste the link of your Google Sheets first.", type: "error" });
+              setStatus({
+                message: t("sheets.pasteFirst"),
+                type: "error",
+              });
               return;
             }
             setSettings((latest) => ({ ...latest, url, syncOnLoad }));
@@ -160,11 +191,16 @@ export default function SheetsBar({ planning, setPlanning }) {
               setModalOpen(false);
             }
           }}
-          onToggleAuto={(syncOnLoad) => setSettings((latest) => ({ ...latest, syncOnLoad }))}
+          onToggleAuto={(syncOnLoad) =>
+            setSettings((latest) => ({ ...latest, syncOnLoad }))
+          }
           onForget={() => {
             setSettings(EMPTY_SETTINGS);
             setModalOpen(false);
-            setStatus({ message: "Sheet forgotten. Your sessions are kept.", type: "" });
+            setStatus({
+              message: t("sheets.forgotten"),
+              type: "",
+            });
           }}
         />
       </Modal>
@@ -176,6 +212,7 @@ export default function SheetsBar({ planning, setPlanning }) {
 // Sur téléphone, « Copy » est le plus simple : on colle dans la case A1 d'un nouveau
 // Google Sheet, et chaque valeur va dans sa colonne.
 function TemplateActions() {
+  const { t } = useTranslation();
   const [templateText, setTemplateText] = useState("");
   const [copyStatus, setCopyStatus] = useState("");
 
@@ -191,17 +228,21 @@ function TemplateActions() {
   async function copyTemplate() {
     try {
       await navigator.clipboard.writeText(templateText);
-      setCopyStatus("Copied! In a new Google Sheet, paste it in cell A1.");
+      setCopyStatus(t("sheets.copied"));
     } catch {
-      setCopyStatus("Copy failed: use Download instead.");
+      setCopyStatus(t("sheets.copyFailed"));
     }
   }
 
   return (
     <span className="template-actions">
       <span className="template-buttons">
-        <a className="btn-secondary btn-small" href={TEMPLATE_URL} download="template-program.csv">
-          Download template
+        <a
+          className="btn-secondary btn-small"
+          href={TEMPLATE_URL}
+          download="template-program.csv"
+        >
+          {t("sheets.download")}
         </a>
         <button
           type="button"
@@ -209,7 +250,7 @@ function TemplateActions() {
           disabled={!templateText}
           onClick={copyTemplate}
         >
-          Copy template
+          {t("sheets.copy")}
         </button>
       </span>
       <span className="template-status" role="status">
@@ -219,7 +260,15 @@ function TemplateActions() {
   );
 }
 
-function SyncForm({ settings, loading, error, onSubmit, onToggleAuto, onForget }) {
+function SyncForm({
+  settings,
+  loading,
+  error,
+  onSubmit,
+  onToggleAuto,
+  onForget,
+}) {
+  const { t, language } = useTranslation();
   const [url, setUrl] = useState(settings.url);
 
   return (
@@ -233,19 +282,18 @@ function SyncForm({ settings, loading, error, onSubmit, onToggleAuto, onForget }
     >
       <ol className="sync-steps">
         <li>
-          Write your program in Google Sheets: one table with the columns{" "}
-          <strong>Week, Day, Session, Exercise, Sets, Reps, Load, RPE, Comment</strong>, or one
-          tab per week named <strong>S1, S2…</strong>
+          {t("sheets.step1")} <strong>{t("sheets.step1Columns")}</strong>
+          {t("sheets.step1Or")} <strong>{t("sheets.step1Tabs")}</strong>
           <TemplateActions />
         </li>
         <li>
-          In Google Sheets: <strong>Share</strong> &rarr; <strong>Anyone with the link</strong>{" "}
-          &rarr; Viewer.
+          {t("sheets.step2")} <strong>{t("sheets.share")}</strong> &rarr;{" "}
+          <strong>{t("sheets.anyone")}</strong> &rarr; {t("sheets.viewer")}
         </li>
-        <li>Copy the link and paste it below.</li>
+        <li>{t("sheets.step3")}</li>
       </ol>
 
-      <label htmlFor="sync-url">Google Sheets link</label>
+      <label htmlFor="sync-url">{t("sheets.linkLabel")}</label>
       <input
         type="url"
         id="sync-url"
@@ -261,7 +309,7 @@ function SyncForm({ settings, loading, error, onSubmit, onToggleAuto, onForget }
           checked={settings.syncOnLoad}
           onChange={(event) => onToggleAuto(event.target.checked)}
         />
-        Import automatically when the app opens
+        {t("sheets.auto")}
       </label>
 
       <p className="form-error" role="alert">
@@ -269,16 +317,18 @@ function SyncForm({ settings, loading, error, onSubmit, onToggleAuto, onForget }
       </p>
 
       <button type="submit" disabled={loading}>
-        {loading ? "Importing…" : "Import"}
+        {t(loading ? "sheets.submitting" : "sheets.submit")}
       </button>
       {settings.url && (
         <button type="button" className="btn-link" onClick={onForget}>
-          Forget this sheet
+          {t("sheets.forget")}
         </button>
       )}
       {settings.lastSync && (
         <p className="sync-last">
-          Last import: {new Date(settings.lastSync).toLocaleString()}
+          {t("sheets.lastImport", {
+            date: new Date(settings.lastSync).toLocaleString(language),
+          })}
         </p>
       )}
     </form>

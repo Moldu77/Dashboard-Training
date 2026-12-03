@@ -12,11 +12,18 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: "autoUpdate", // nouvelle version = mise à jour automatique
-      includeAssets: ["favicon.ico", "apple-touch-icon-180x180.png", "icon.svg", "icons/*.svg", "template-program.csv"],
+      includeAssets: [
+        "favicon.ico",
+        "apple-touch-icon-180x180.png",
+        "icon.svg",
+        "icons/*.svg",
+        "template-program.csv",
+      ],
       manifest: {
         name: "Dashboard Training",
         short_name: "Training",
-        description: "Training planner, character-sheet style, with Nen-inspired stats.",
+        description:
+          "Training planner, character-sheet style, with Nen-inspired stats.",
         lang: "en",
         theme_color: "#16130f",
         background_color: "#f1ebdd",
@@ -28,7 +35,12 @@ export default defineConfig({
           { src: "pwa-64x64.png", sizes: "64x64", type: "image/png" },
           { src: "pwa-192x192.png", sizes: "192x192", type: "image/png" },
           { src: "pwa-512x512.png", sizes: "512x512", type: "image/png" },
-          { src: "maskable-icon-512x512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
+          {
+            src: "maskable-icon-512x512.png",
+            sizes: "512x512",
+            type: "image/png",
+            purpose: "maskable",
+          },
         ],
       },
       workbox: {

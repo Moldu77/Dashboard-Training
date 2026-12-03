@@ -4,7 +4,15 @@
 // Vite le remplit selon l'hébergement ("/" en local, "/Dashboard-Training/" sur GitHub Pages).
 const BASE = import.meta.env.BASE_URL;
 
+// Langues de l'interface. Les textes sont dans src/i18n/en.js et src/i18n/fr.js.
+// short = texte du bouton, name = nom lu par les lecteurs d'écran (dans sa langue)
+export const LANGUAGES = [
+  { id: "en", short: "EN", name: "English" },
+  { id: "fr", short: "FR", name: "Français" },
+];
+
 // Chaque discipline a un libellé, un badge et ses mouvements principaux.
+// Le nom des mouvements est traduit (clé movements.<id> dans src/i18n).
 // "weighted: true" = mouvement au poids du corps : le PR est la charge AJOUTÉE (+10 kg).
 // "goal" = objectif par défaut (palier maximum de la jauge), modifiable dans le profil.
 export const DISCIPLINES = {
@@ -12,97 +20,61 @@ export const DISCIPLINES = {
     label: "Streetlifting",
     badge: BASE + "icons/streetlifting.svg",
     movements: [
-      { id: "muscleUp", label: "Muscle-up", weighted: true, goal: 40 },
-      { id: "pullUp", label: "Pull-up", weighted: true, goal: 100 },
-      { id: "dip", label: "Dip", weighted: true, goal: 140 },
-      { id: "squat", label: "Squat", weighted: false, goal: 220 },
+      { id: "muscleUp", weighted: true, goal: 40 },
+      { id: "pullUp", weighted: true, goal: 100 },
+      { id: "dip", weighted: true, goal: 140 },
+      { id: "squat", weighted: false, goal: 220 },
     ],
   },
   powerlifting: {
     label: "Powerlifting",
     badge: BASE + "icons/powerlifting.svg",
     movements: [
-      { id: "squat", label: "Squat", weighted: false, goal: 250 },
-      { id: "bench", label: "Bench press", weighted: false, goal: 180 },
-      { id: "deadlift", label: "Deadlift", weighted: false, goal: 300 },
+      { id: "squat", weighted: false, goal: 250 },
+      { id: "bench", weighted: false, goal: 180 },
+      { id: "deadlift", weighted: false, goal: 300 },
     ],
   },
   bodybuilding: {
     label: "Bodybuilding",
     badge: BASE + "icons/bodybuilding.svg",
     movements: [
-      { id: "bench", label: "Bench press", weighted: false, goal: 140 },
-      { id: "squat", label: "Squat", weighted: false, goal: 180 },
-      { id: "deadlift", label: "Deadlift", weighted: false, goal: 220 },
-      { id: "ohp", label: "Overhead press", weighted: false, goal: 90 },
+      { id: "bench", weighted: false, goal: 140 },
+      { id: "squat", weighted: false, goal: 180 },
+      { id: "deadlift", weighted: false, goal: 220 },
+      { id: "ohp", weighted: false, goal: 90 },
     ],
   },
 };
 
-export const DAYS = [
-  "Monday",
-  "Tuesday",
-  "Wednesday",
-  "Thursday",
-  "Friday",
-  "Saturday",
-  "Sunday",
-];
+// Les 7 jours (lundi = 0). Leurs noms affichés sont traduits (clés days / daysShort).
+export const DAYS_IN_WEEK = 7;
 
-// Colonnes d'une ligne d'exercice (ordre d'affichage dans le tableau)
+// Colonnes d'une ligne d'exercice (ordre d'affichage dans le tableau).
+// Titre et exemple de chaque colonne : clés fields.<key> et placeholders.<key>.
 export const EXERCISE_FIELDS = [
-  { key: "name", label: "Exercise", type: "text", placeholder: "Pull-up" },
-  { key: "sets", label: "Sets", type: "number", min: 0, step: 1 },
-  { key: "reps", label: "Reps", type: "text", placeholder: "8-10" },
+  { key: "name", type: "text" },
+  { key: "sets", type: "number", min: 0, step: 1 },
+  { key: "reps", type: "text" },
   // Champ texte (et non "number") : un champ "number" refuse la virgule dans une page
   // en anglais, donc "37,5" était effacé. inputMode garde le clavier numérique sur téléphone.
-  { key: "load", label: "Load (kg)", type: "text", inputMode: "decimal" },
-  { key: "rpe", label: "RPE", type: "text", placeholder: "7" },
-  { key: "comment", label: "Comment", type: "text", placeholder: "Notes…" },
+  { key: "load", type: "text", inputMode: "decimal" },
+  { key: "rpe", type: "text" },
+  { key: "comment", type: "text" },
 ];
 
 // Cases « série faite » : au plus 20 cases par exercice (au-delà, la ligne devient illisible)
 export const MAX_SET_BOXES = 20;
 
 // Les 6 types de Nen dans l'ordre de l'hexagone (sens des aiguilles d'une montre,
-// en partant du haut). "divination" = ce que montre le test du verre d'eau.
+// en partant du haut). Noms et « test du verre d'eau » : clés nenTypes.<id> dans src/i18n.
 export const NEN_TYPES = [
-  {
-    id: "enhancement",
-    label: "Enhancement",
-    french: "Renforcement",
-    divination: "The water level changes: raw power, your lifts lead the way.",
-  },
-  {
-    id: "transmutation",
-    label: "Transmutation",
-    french: "Transformation",
-    divination: "The taste of the water changes: you vary your training a lot.",
-  },
-  {
-    id: "conjuration",
-    label: "Conjuration",
-    french: "Matérialisation",
-    divination: "Impurities appear: your program is precise and well planned.",
-  },
-  {
-    id: "specialization",
-    label: "Specialization",
-    french: "Spécialisation",
-    divination: "Something unique happens: you are strong everywhere.",
-  },
-  {
-    id: "manipulation",
-    label: "Manipulation",
-    french: "Manipulation",
-    divination: "The leaf moves: you control your effort and your pace.",
-  },
-  {
-    id: "emission",
-    label: "Emission",
-    french: "Émission",
-    divination: "The color of the water changes: your aura goes far, like your runs.",
-  },
+  { id: "enhancement" },
+  { id: "transmutation" },
+  { id: "conjuration" },
+  { id: "specialization" },
+  { id: "manipulation" },
+  { id: "emission" },
 ];
 
 // Mots-clés pour reconnaître les mouvements principaux dans les noms d'exercices
@@ -117,7 +89,12 @@ export const MOVEMENT_KEYWORDS = {
 };
 
 // Les mots qui montrent qu'un exercice n'est PAS le mouvement principal
-export const MOVEMENT_EXCLUSIONS = ["poids du corps", "technique", "bulgare", "jump"];
+export const MOVEMENT_EXCLUSIONS = [
+  "poids du corps",
+  "technique",
+  "bulgare",
+  "jump",
+];
 
 // Noms de colonnes acceptés dans Google Sheets (minuscules, sans accents)
 export const COLUMN_ALIASES = {
@@ -161,6 +138,7 @@ export const STORAGE_KEYS = {
   planning: "dashboard-training-planning",
   sync: "dashboard-training-sync",
   theme: "dashboard-training-theme", // "light" ou "dark"
+  language: "dashboard-training-language", // "en" ou "fr"
 };
 
 // Photo de profil : carré de 1080 px au maximum, en JPEG qualité 0,9.
