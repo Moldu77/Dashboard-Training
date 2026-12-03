@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none" stroke="#e3c46b" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+  <!-- Biceps contracté -->
+  <path d="M10 50 L10 30 Q10 22 18 20 L26 18 Q30 10 38 12 Q46 14 44 22 Q52 22 54 32 Q56 46 40 50 Z"/>
+  <path d="M26 18 Q30 26 38 24"/>
+</svg>

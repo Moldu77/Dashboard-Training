@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none" stroke="#e3c46b" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+  <!-- Barre -->
+  <line x1="4" y1="32" x2="60" y2="32"/>
+  <!-- Disques gauche -->
+  <rect x="10" y="18" width="6" height="28" rx="1" fill="#e3c46b"/>
+  <rect x="18" y="22" width="4" height="20" rx="1"/>
+  <!-- Disques droite -->
+  <rect x="48" y="18" width="6" height="28" rx="1" fill="#e3c46b"/>
+  <rect x="42" y="22" width="4" height="20" rx="1"/>
+</svg>
